@@ -1,0 +1,281 @@
+\chapter{Paths on the lattice of tables}\label{ch:paths}
+\section{Fixing the dimension}
+
+From now on $k$ is fixed and $n$ tends to infinity unless a second limit is specified. Constants in this and the next three chapters may depend on $k$. We identify a lattice point $z$ with the scaled integer matrix $a/n$ and write
+\[
+ S_n=\{a/n:a\in\XX_{k,n}\},\quad
+ M_n=|S_n|,\quad
+ \mu_n=M_n^{-1}\sum_{z\in S_n}\delta_z.
+\]
+We use $K_n$ both for the original kernel and for its transport by scaling. Graph distances $\rho_n$ always count unit moves, even on $S_n$.
+
+\begin{lemma}\label{lem:lattice}
+The point sets $S_n$ have covering radius $O(1/n)$ in $\B$. We have $M_n\asymp n^d$ and $\mu_n\Rightarrow\mu$.
+\end{lemma}
+\begin{proof}
+For $i,j<k$ put $b_{ij}=(e_i-e_k)(e_j-e_k)^\top$. Their upper left blocks are the coordinate vectors, and the row and column conditions determine the rest. They are a basis of $V\cap\Z^{k\times k}$ over the integers. If $\Lambda$ denotes this lattice, then
+\[
+ S_n=(I+n^{-1}\Lambda)\cap\B.
+\]
+Use a half-open fundamental parallelepiped about each lattice point. Its scaled diameter is bounded by $C/n$, and its relative volume is $v_\Lambda/n^d$ for a constant $v_\Lambda>0$. The union of the cells centered at $S_n$ differs from the polytope only within $C/n$ of its boundary. The volume of this layer is $O(1/n)$ since there are finitely many facets and the body is bounded.
+
+Thus $M_nv_\Lambda/n^d$ tends to $\vol(\B)>0$. Integrating a continuous function by the same cells and using uniform continuity proves weak convergence. One can first extend the function by nearest-point projection onto the convex body.
+
+For the covering assertion move a given $x\in\B$ to $(1-\eta)x+\eta U$ with $\eta=2Ck/n$ for all sufficiently large $n$. Every entry is at least $2C/n$. Rounding to the center of a lattice cell changes each entry by at most $C/n$, giving a feasible table. The entire displacement is $O(1/n)$.
+\end{proof}
+
+\section{Circulations and legal moves}
+
+For the following construction use unscaled integer matrices $a,b$. Direct one unit of flow from a row to a column for each unit of $a_{ij}-b_{ij}>0$ and in the reverse direction for each unit of deficit. All vertex imbalances vanish. Following directed edges until a vertex repeats yields a directed simple cycle. Removing one unit along it preserves balance. Iteration decomposes the difference into cycles with no cancellation.
+
+Index one such cycle so that its decrements are $(i_j,l_j)$ and its increments are $(i_j,l_{j+1})$, indices read modulo $r$. Every required decrement is present when the cycle is executed. A cycle with $r$ rows can be implemented in $r-1$ rectangle steps. Swap columns $l_1,l_2$ in rows $i_1,i_2$, moving the first unit to $(i_1,l_2)$ and leaving a unit at $(i_2,l_1)$. Swap this latter unit with $(i_3,l_3)$ and continue. The last unit arrives at $(i_r,l_1)$.
+
+\fig{\begin{tikzpicture}[scale=.88]
+\foreach \x/\p/\q/\r in {0/0/1/2,4.4/1/0/2,8.8/1/2/0}{
+\begin{scope}[xshift=\x cm]
+\draw[navy!40,step=.85] (0,0)grid(2.55,2.55);
+\foreach \i/\j in {2/\p,1/\q,0/\r}{\fill[sea] (.425+.85*\j,.425+.85*\i) circle(.18);}
+\end{scope}}
+\draw[->,rust,thick] (2.8,1.25)--(4.1,1.25);
+\draw[->,rust,thick] (7.2,1.25)--(8.5,1.25);
+\end{tikzpicture}}{Implementing a three-row cycle by two rectangles. Only the units involved in the cycle are shown. The unit in the first column is passed along successive rows.}
+
+The endpoint after each completed cycle lies coordinatewise between $a$ and $b$. In particular we have proved connectivity. The length of the resulting path is at most $\|a-b\|_1/2$, where $\|\cdot\|_1$ is the sum of absolute entries. A single step has Frobenius length two. Consequently
+\begin{equation}\label{eq:metric}
+ \tfrac12|a-b|\le \rho_n(a,b)\le\tfrac k2|a-b|.
+\end{equation}
+For two permutation matrices with disjoint supports, their multiples by $n$ are separated by Frobenius distance $n\sqrt{2k}$. Conversely every pair of tables has entrywise $\ell^1$ distance at most $2kn$. The preceding path bound therefore gives
+\[
+ n\sqrt{2k}/2\le \operatorname{diam}(\XX_{k,n},\rho_n)\le kn.
+\]
+
+\section{Approximation of segments}
+
+Group the signed cycle matrices occurring in the decomposition by type $g$, and write $b-a=\sum_g m_g g$. The number of possible types depends only on $k$. For $0\le\theta\le1$ set
+\[
+ z_\theta(a,b)=a+\sum_g\lfloor\theta m_g\rfloor g .
+\]
+No coordinate changes sign relative to the desired displacement. The rounded point is an integer table and
+\[
+ |z_\theta(a,b)-(1-\theta)a-\theta b|\le C_k .
+\]
+Here $C_k$ may be taken as the sum of the lengths of the possible cycle matrices. Choose a decomposition once for each ordered pair so the rounding rule is fixed.
+
+The point of grouping the cycles is that the rounding error is governed by the number of types. If each unit of a long cycle decomposition were rounded separately the accumulated error could grow with the margins. We will use this single bound both for counting points near a corner and for controlling the number of paths that pass through a given edge.
+
+\chapter{Volume and local energy}
+\section{Cardinalities of balls}
+
+Write $B(x,r)$ for a closed graph ball measured in unscaled units. In this chapter the center is an integer table. Put $V(x,r)=|B(x,r)|$.
+
+\begin{lemma}\label{lem:balls}
+Uniformly over $n,x$ and $r\ge1$,
+\[
+ V(x,r)\asymp \min(r,n)^d.
+\]
+In particular $V(x,2r)\le C V(x,r)$ for all positive radii.
+\end{lemma}
+\begin{proof}
+The upper bound follows from \eqref{eq:metric} and lattice counting, together with $M_n=O(n^d)$. For the lower bound choose $\theta=\min(1,cr/n)$ with $c$ small and positive. For any table $y$,
+\[
+ |z_\theta(x,y)-x|\le C_k+\theta n\sqrt{2k}.
+\]
+Use \eqref{eq:metric} and choose $c$ so the second term contributes at most $r/2$ to the graph distance. For $r$ above a constant the entire image lies in the ball. If two points have the same image, their distance in the ambient metric is at most $2C_k/\theta$. Each image therefore has at most $C'\theta^{-d}$ preimages by lattice counting. The conclusion follows from Lemma~\ref{lem:lattice}. For bounded $r$ the center alone suffices. Balls of radius below one are singletons, so the doubling statement extends to all radii.
+\end{proof}
+
+\section{A path count with a common subdivision}
+
+For a set of vertices $Q$ put $f_Q=|Q|^{-1}\sum_Q f$. Let
+\[
+ \E_Q(f)=\sum_{\{a,b\}\subset Q:\ a\sim b}(f(a)-f(b))^2
+\]
+count each nonloop edge once. We first allow a large fixed dilation of the ball in the energy.
+
+\begin{lemma}\label{lem:largepi}
+There is a fixed $A\ge2$ such that for $Q=B(x,r)$ and $r\ge1$,
+\[
+ \sum_{a\in Q}|f(a)-f_Q|^2
+ \le Cr^2\E_{B(x,Ar)}(f).
+\]
+\end{lemma}
+\begin{proof}
+For every ordered pair $a,b\in Q$ take the same number $m=\lceil r\rceil$ of subdivisions. Join the points $z_{j/m}(a,b)$ successively by shortest paths. Consecutive points differ by at most $2C_k+4r/m$ in Frobenius norm. Equation \eqref{eq:metric} gives a constant bound on the length of each piece. Each point of piece $j$ is within a constant $W$ of
+\[
+ (1-j/m)a+(j/m)b,\qquad 0\le j<m .
+\]
+The full path has length $O(r)$ and lies within $B(x,Ar)$ for a fixed $A$.
+
+Fix an edge and an index $j$. If $j/m\le1/2$, fix $b$ and vary $a$. Any two possible $a$ for which the piece uses the edge are within $4W$ of one another, because their coefficients are at least $1/2$. Hence there are at most a constant number of choices. If $j/m>1/2$, fix $a$ instead. Counting multiplicity within each bounded piece, the number of uses is at most $C|Q|$ at each index, or $Cr|Q|$ in all.
+
+Now use the identity
+\[
+ \sum_Q|f-f_Q|^2=
+ \frac1{2|Q|}\sum_{a,b\in Q}(f(a)-f(b))^2 .
+\]
+Cauchy--Schwarz along a path costs a factor of at most $Cr$. Interchanging the sums and applying the edge count gives the result.
+\end{proof}
+
+\fig{\begin{tikzpicture}[scale=.95]
+\draw[sea!20,line width=22pt,line cap=round](.6,.5)--(9,2.8);
+\draw[navy,dashed](.6,.5)--(9,2.8);
+\draw[sea,very thick](.6,.5)--(2,.5)--(2,1.1)--(3.4,1.1)--(3.4,1.6)--(5,1.6)--(5,2.05)--(6.5,2.05)--(6.5,2.5)--(8,2.5)--(8,2.8)--(9,2.8);
+\fill[rust](.6,.5)circle(.08)node[left]{$a$};
+\fill[rust](9,2.8)circle(.08)node[right]{$b$};
+\draw[<->,rust] (4.5,1.25)--(4.5,1.95);
+\node[below] at (4.5,1.18){\small bounded error};
+\end{tikzpicture}}{Schematic view of the rounded path. Fixing the subdivision index fixes the coefficient of each endpoint, even when the individual pieces have different lengths.}
+
+\section{Reducing the dilation to two}
+
+The preceding argument constructs paths near Euclidean segments. The factor $A$ records the cost of realizing those paths in graph distance. To localize the estimate we use small overlapping balls whose dilations stay in the desired region. The two tasks are to control fluctuation inside each ball and to compare the averages of neighboring balls. The latter comparison uses only paths in the graph of centers, whose size is bounded independently of the margin.
+
+
+\begin{proposition}\label{prop:graphpi}
+For all $Q=B(x,r)$,
+\[
+ \sum_Q|f-f_Q|^2\le Cr^2\E_{B(x,2r)}(f).
+\]
+\end{proposition}
+\begin{proof}
+Let $s=r/(4A)$. Suppose first $s\ge2$. Choose a maximal set of centers in $Q$ with mutual distances greater than $s$, including $x$. The radius $s$ balls cover $Q$ and the radius $s/2$ balls about the centers are disjoint. By Lemma~\ref{lem:balls} the number of centers is bounded and every covering ball has size comparable to $|Q|$.
+
+Connect centers at distance at most $3s$. The resulting graph is connected. Indeed, follow a shortest path from a center to $x$ within $Q$ and replace each point by a covering center, keeping the endpoints. Consecutive centers are at distance at most $2s+1$. Between any two centers a simple path in the center graph has bounded length.
+
+Two adjacent covering balls are contained in the radius $4s$ ball about one center. Its dilation by $A$ is contained in $B(x,2r)$. By Jensen's inequality relative to the average over the $4s$ ball and Lemma~\ref{lem:largepi}, the squared difference of the two covering averages is at most
+\[
+ Cr^2\,\E_{B(x,2r)}(f)/|Q|.
+\]
+Summing along the bounded paths gives the same comparison with the covering average at $x$. Use the latter as a common constant, sum the individual within-ball estimates, and use that $f_Q$ minimizes the squared error on $Q$.
+
+If $1\le r<8A$ there are boundedly many vertices in $Q$, and paths through its center give the bound directly. If $r<1$ the variance vanishes.
+\end{proof}
+
+\chapter{Compactness of the lattice heat kernels}
+\section{Applying graph regularity}
+
+The directed transition probability on any present nonloop edge is
+\[
+ p=\frac1{4\binom{k}{2}^2}=\frac1{k^2(k-1)^2}.
+\]
+The vertex measure for the symmetric weights $K_n$ is counting measure, since the row sums are one. Every vertex has a loop of weight at least $1/2$. Thus the weighted and unweighted edge energies are comparable with constants depending on $k$. Lemma~\ref{lem:balls} and Proposition~\ref{prop:graphpi} verify volume doubling and the ball Poincar\'e inequality at all radii. They continue to hold when the radius exceeds the diameter.
+
+Delmotte's graph in \cite[Section 1.1]{del} has infinitely many vertices. To obtain constants uniform over our finite graphs we first introduce an independent walk on the integers. The extra coordinate will disappear from both estimates below.
+
+\begin{lemma}[Transfer from an infinite product]\label{lem:transfer}
+For $m\ge1$ and $r=\rho_n(z,w)\le m$ there are positive constants independent of $n$ such that
+\[
+ \frac{c e^{-C r^2/m}}{V(z,\sqrt m)}
+ \le K_n^m(z,w)\le
+ \frac{C e^{-c r^2/m}}{V(z,\sqrt m)} .
+\]
+For $r>m$ the transition probability is zero. The discrete parabolic Harnack inequality of \cite[Section 1.3]{del} also holds on these finite graphs with constants uniform in $n$ for fixed cylinder proportions.
+\end{lemma}
+
+\begin{proof}
+On $\Z$ let $L$ have steps $-1,0,1$ with probabilities $1/4,1/2,1/4$. Use the simultaneous transition kernel
+\[
+ \widetilde K((x,i),(y,j))=K_n(x,y)L(i,j)
+\]
+on $S_n\times\Z$. It has symmetric weights, vertex measure one, uniformly bounded degree and positive weights at least $p/4$, including loops. Every path projects to paths in the two factors. Conversely, pad the shorter of two shortest paths with holding steps and run both together. The product distance is therefore
+\[
+ \widetilde\rho((x,i),(y,j))=\max\{\rho_n(x,y),|i-j|\}.
+\]
+This gives a connected infinite graph. Every ball is a product $B\times J$ of balls of the same radius $R$, so doubling follows from doubling in the two factors.
+
+For a function $f$ on the product let $b_j$ be its mean over $B$ at height $j$, and $\bar b$ the mean of these numbers over $J$. The variance decomposition is
+\begin{align*}
+ \sum_{B\times J}|f-\bar b|^2
+ &=\sum_{j\in J}\sum_{x\in B}|f(x,j)-b_j|^2\\
+ &\quad+|B|\sum_{j\in J}|b_j-\bar b|^2 .
+\end{align*}
+Apply Proposition~\ref{prop:graphpi} to the first term at each height. For $R\ge1$ the interval variance in the second term is bounded by
+\[
+ C R^2\sum_{j,j+1\in J}|b_{j+1}-b_j|^2 .
+\]
+Indeed, average the squared differences over all pairs, telescope along the interval and use Cauchy--Schwarz with path length at most $2R$. Each edge occurs for at most $|J|^2$ ordered pairs and $|J|\le 3R$. Jensen's inequality bounds each squared mean difference by the mean of the squared vertical differences. All horizontal and vertical edges used here are present in the doubled product ball. Their weights are bounded below by $p/4$. For $R<1$ the variance vanishes. This verifies the weighted Poincar\'e inequality with constants independent of $n$.
+
+Apply \cite[Theorems 1.7, 3.8 and 3.10]{del} to this infinite graph. The Gaussian bounds from $(z,0)$ to $(w,j)$ in $m$ steps have denominator
+\[
+ V(z,\sqrt m)(2\lfloor\sqrt m\rfloor+1)
+\]
+and exponential factor $\exp(-c\max\{r,|j|\}^2/m)$ with constants appropriate to each bound. Summing the product probabilities over $j$ gives exactly $K_n^m(z,w)$. For the upper bound use $\max\{r,|j|\}^2\ge(r^2+j^2)/2$ and sum the Gaussian in $j$, at cost $O(\sqrt m)$. For the lower bound keep only $|j|\le\lfloor\sqrt m\rfloor$. These endpoints are reachable since $r\le m$. The squared distance is at most $r^2+m$ and the number of retained terms cancels the interval factor in the denominator.
+
+Finally, extend any local nonnegative solution of the discrete heat equation constantly in height, including the extra spatial layer needed for one step. Because $L$ has row sums one, this is a solution for $\widetilde K$. Apply the product Harnack inequality and compare points of height zero. The distances and the time separation condition at these points are exactly those in the finite graph.
+\end{proof}
+
+\section{Bounds at positive scaled times}
+
+Define the density relative to $\mu_n$ by
+\[
+ H_m(z,w)=M_n K_n^m(z,w).
+\]
+For fixed $0<a<b$, when $an^2\le m\le bn^2$, the graph diameter is eventually smaller than $m$ and the balls at scale $\sqrt m$ contain a positive fraction of the vertices. Hence
+\begin{equation}\label{eq:twoside}
+ 0<c_{a,b}\le H_m(z,w)\le C_{a,b}
+\end{equation}
+for all states and sufficiently large $n$.
+
+\section{A bound at small times}
+
+The upper estimate also yields a tail bound independent of the starting point. Partition the state space into shells of thickness $\sqrt m$ around $z$. On shell $j$ the exponential is at most $e^{-c j^2}$ and the volume ratio is bounded by $C(j+2)^d$. Consequently
+\begin{equation}\label{eq:tailwalk}
+ K_n^m(z,\{\rho_n(z,\cdot)>R\sqrt m\})
+ \le C\sum_{j\ge\lfloor R\rfloor}(j+2)^d e^{-cj^2}.
+\end{equation}
+This works for $m=1$ as well as for $m$ of diffusive order. For small $m$ some shells beyond the maximal reachable distance are empty.
+
+\section{Time regularity}
+
+Since $K_n$ is half-lazy and symmetric, its spectrum lies in $[0,1]$. For $l=\lfloor m/3\rfloor$, write the one-step difference as the kernel of
+\[
+ K_n^l\, K_n^{m-2l}(K_n-I)\, K_n^l .
+\]
+In $L^2(\mu_n)$ the evaluation vector after $l$ steps has squared norm $H_{2l}(z,z)$. Cauchy--Schwarz and the spectral theorem give
+\begin{align*}
+ |H_{m+1}(z,w)-H_m(z,w)|
+ &\le\sqrt{H_{2l}(z,z)H_{2l}(w,w)}\\
+ &\quad{}\times\max_{0\le q\le1}q^{m-2l}(1-q).
+\end{align*}
+The scalar maximum is at most $1/(m-2l+1)$. On each compact interval of positive scaled times, \eqref{eq:twoside} yields $O_{a,b}(n^{-2})$ for this difference. Summing controls increments of the time argument with at most one additional step from the floor function.
+
+\section{Spatial regularity}
+
+Fix the other kernel variable $w$. Write $u(j,z)=H_j(z,w)$, a discrete heat solution. Consider a cylinder with terminal time $m$, spatial radius $R$ and time depth $R^2$. Work first with large integer $R$ and an initial cylinder whose times lie in a compact positive scaled interval.
+
+Write $q=\lfloor R/2\rfloor$. Apply Lemma~\ref{lem:transfer} to the two differences between $u$ and its extrema on the large cylinder, taking both differences nonnegative. A positive constant may first be added and then sent to zero. The smaller cylinder starts at $m-q^2$ and has radius $q$. Since $q+1\le R$, the extra spatial layer lies inside the large cylinder.
+
+Use the proportions $(1/2,1/4,1/2,3/4,1)$ in the discrete convention of \cite[pp.~188--189]{del}. The spatial comparison ball has radius $q/2$. The early and late bands consist of integer times in the closed intervals
+\[
+ [m-3q^2/4,m-q^2/2],\qquad [m-q^2/4,m].
+\]
+For $q\ge4$ the time separation is at least $q^2/4\ge q$, sufficient for any two comparison points. At a point of the early band one of the two differences is at least half the large oscillation. Harnack bounds that difference below throughout the late band by the large oscillation divided by $2C_H$. This band includes the full terminal cylinder of radius $\lfloor R/8\rfloor$. Its oscillation thus contracts by a factor at most $1-1/(2C_H)$.
+
+\fig{\begin{tikzpicture}[xscale=.95,yscale=.8]
+\draw[navy](0,0)rectangle(9,4);
+\draw[navy,dashed](6,1)rectangle(9,3);
+\fill[sea!22](6.75,1.5)rectangle(7.5,2.5);
+\fill[rust!20](8.25,1.5)rectangle(9,2.5);
+\draw[navy,->](0,-.35)--(9.5,-.35)node[right]{$j$};
+\node[below] at (8.9,-.35){$m$};
+\node[sea] at (6.9,3.48){\small early};
+\node[rust] at (8.6,3.48){\small late};
+\end{tikzpicture}}{Nested cylinders for oscillation decay, drawn schematically. The vertical coordinate represents distance from a fixed spatial center.}
+
+Iterate from radius comparable to $n$, small enough that the initial time is still at least $an^2/2$, down to a radius comparable to $1+\rho_n(z,z')$. For distances already larger than the initial radius use the uniform bound. This gives some $\beta>0$ with
+\[
+ |H_m(z,w)-H_m(z',w)|
+ \le C_{a,b}\left(\frac{1+\rho_n(z,z')}{n}\right)^\beta .
+\]
+Reversibility gives the same estimate in the other variable.
+
+\section{Passage to a continuous kernel}
+
+By \eqref{eq:metric}, the spatial modulus just proved tends to zero when the distance between scaled points tends to zero and $n$ grows. Choose approximating lattice points for a countable dense subset of $\B$ and first extract limits at those points and rational times. The time and space bounds extend the limit to a continuous function and give uniform convergence on lattice points in each compact interval of positive times by a finite net.
+
+Thus from any sequence one can extract a subsequence and a kernel $h(t,z,w)$ satisfying
+\[
+ \sup_{\substack{a\le t\le b\\z,w\in S_n}}
+ |H_{\lfloor n^2t\rfloor}(z,w)-h(t,z,w)|\to0 .
+\]
+The same subsequence works on all such intervals by diagonalization. Symmetry, total mass and the semigroup law pass to the limit by weak convergence of $\mu_n$ and the one-step bound. Identification of this kernel requires a boundary argument.
+

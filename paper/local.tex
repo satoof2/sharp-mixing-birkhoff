@@ -1,0 +1,439 @@
+\chapter{A finite set of past times}\label{ch:grid}
+\section{The one-dimensional optimization}
+
+We develop the two interval estimates from Chapter~5. Their shared input is a finite collection of Brownian increments, each ending at the same observation time. The length of an increment will be chosen separately for each entry.
+
+Let $Z$ be a scalar Brownian motion of variance rate two. Given $c>0$, let $F$ be a finite subset of the nonnegative rationals containing zero and at least one positive time. Put
+\begin{align*}
+ h&=\max F,&
+ f&=\EE\max_{a\in F}(Z(a)-ca),\\
+ p_a&=\PP\{a\text{ maximizes }Z(b)-cb,\ b\in F\},&
+ \ell&=\sum_{a\in F}a p_a.
+\end{align*}
+The maximizing index is unique almost surely. All probabilities $p_a$ are positive since the joint Gaussian density at the distinct positive times is strictly positive. In particular $\ell>0$.
+
+\begin{lemma}\label{lem:grid}
+For every $r<1/c$ we can choose $F$ with $f>r$. For this choice, if $a_*$ is the maximizing index, then
+\[
+ \EE Z(a_*)=f+c\ell .
+\]
+\end{lemma}
+\begin{proof}
+The process $\exp(cZ(t)-c^2t)$ is a martingale. Stop when $Z(t)-ct$ reaches $y>0$ or $-b<0$. The stopped process is bounded and the stopping time is finite almost surely. The probability of hitting the upper level first is
+\[
+ \frac{1-e^{-cb}}{e^{cy}-e^{-cb}}.
+\]
+Sending $b$ to infinity gives the tail $e^{-cy}$ of the supremum. Its expectation is $1/c$. Increase finite sets to a countable dense set in $[0,\infty)$ containing zero. Continuity and monotone convergence give the first assertion. The second follows by adding the penalty back at the selected index.
+\end{proof}
+
+\fig{\begin{tikzpicture}[xscale=1.35,yscale=1.15]
+\draw[->](-.1,0)--(6.5,0)node[right]{$a$};
+\draw[->](0,-.9)--(0,2.95);
+\draw[navy!60] plot coordinates{(0,0)(.4,-.3)(.8,.7)(1,.35)(1.4,.45)(2,1.8)(2.6,1.4)(3,2.35)(3.3,1.8)(4,2)(4.5,1.4)(5,2.6)(5.5,2)(6,1.5)};
+\draw[rust,dashed](0,0)--(6,2.4);
+\foreach \a/\b in {0/0,1/.35,2/1.8,3/2.35,4/2,5/2.6,6/1.5}{\fill[navy] (\a,\b) circle (1.5pt);}
+\draw[sea,very thick,<->](3,1.2)--(3,2.35);
+\node[sea,above] at (3,2.35){$a_*$};\node[rust] at (5.85,2.7){$ca$};
+\end{tikzpicture}}{Illustrative increments on a finite grid. The selected index maximizes height above the penalty line. Only the values at the marked times enter the optimization.}
+
+\section{Backward increments}
+
+Fix a grid spacing $\rho>0$ for which $1$ and all elements of $F$ are integer multiples of $\rho$. The endpoints $v$ will lie on this grid in $[h+1,3k]$. For any process $U$ we abbreviate
+\[
+ U_a=U(v)-U(v-a).
+\]
+For each fixed $v$ the vector $(A_{ij,a})_{a\in F}$ has the distribution of $(Z(a))_{a\in F}$. This follows from the independent increments of Brownian motion on disjoint subintervals, read in reverse order. The observation time must be deterministic for this assertion.
+
+We will establish estimates at all grid points before selecting an interval. There are only $O_F(k)$ grid points, where the spacing has been fixed along with $F$. Dependence between successive windows is harmless in union bounds.
+
+Nonnegativity and \eqref{eq:sk} give, for every cell and length,
+\begin{equation}\label{eq:basic}
+ Y_{ij}(v)\ge B_{ij,a}-R_{i,a}-C_{j,a}+G_a .
+\end{equation}
+Indeed the omitted terms are the earlier entry and the increment of its own push. This is a pathwise inequality. The length on its right can depend on the realization of the entire process.
+
+\section{Summation on an interval}
+
+For a microscopic interval $J=[u,t]\subset[0,3k]$ write $L=t-u$ and $\Delta_J U=U(t)-U(u)$ in this and the next four chapters. The grid points used on $J$ are
+\[
+ \mathcal V_J=\rho\Z\cap[u+h+1,t].
+\]
+Their number $N_J$ satisfies $L-h-1-\rho\le\rho N_J\le L+\rho$. In particular, the loss at the ends is bounded independently of $k$.
+
+\begin{lemma}\label{lem:overlap}
+If $U$ is continuous and nondecreasing, then for any subset $\mathcal W$ of $\mathcal V_J$ and $a\in F\cup\{h+1\}$,
+\[
+ \rho\sum_{v\in\mathcal W} U_a\le a\Delta_J U .
+\]
+For $T>0$ the grid points with $G_{h+1}>T$ have total weight at most $(h+1)\Delta_J G/T$, each point receiving weight $\rho$.
+\end{lemma}
+\begin{proof}
+Write every increment as the integral of the indicator of $(v-a,v]$ against the Stieltjes measure of $U$. Each point belongs to at most $a/\rho$ such intervals. The second assertion follows by applying the first to $G$.
+\end{proof}
+
+\fig{\begin{tikzpicture}[scale=.95]
+\draw[->] (0,0)--(10,0);
+\foreach \i in {0,...,9}{\draw (\i,.08)--(\i,-.08);}
+\foreach \i in {0,...,5}{\draw[thick,sea] (\i+.01,.4+.32*\i)--(\i+3,.4+.32*\i);
+\draw[sea,fill=white] (\i,.4+.32*\i)circle(.06);
+\fill[sea] (\i+3,.4+.32*\i)circle(.06);}
+\draw[rust,dashed](4.5,0)--(4.5,2.3);
+\node[above] at (4.5,2.3){\small multiplicity 3};
+\end{tikzpicture}}{A window of length $3\rho$ counts each increment at most three times. The inequality is unchanged if a random subset of windows is discarded.}
+
+The local version involving $\Delta_J G$ will be important after the comparison time. Bounding this increment by $G(3k)$ is adequate for intervals of order $k$, but would give an error too large on shorter intervals.
+
+\chapter{Reflection averaged over the table}\label{ch:global}
+\section{Uniformity in the corrections}
+
+Fix $b,m$ as in Proposition~\ref{prop:B}. Choose $0<c<(1-b/m)^{-1}$ and $F$ with $f>1-b/m$. At a grid point put
+\[
+ D_{ij}=\max_{a\in F}\{B_{ij,a}-R_{i,a}-C_{j,a}+G_a\}.
+\]
+These numbers lie in $[0,Y_{ij}(v)]$. Let a bar denote the average over all $k^2$ cells.
+
+\begin{lemma}\label{lem:global}
+With an error tending to zero in probability, uniformly in the grid point and starting state,
+\[
+ \overline D\ge f+c\ell-\sum_{a\in F}p_a G_a-\op(1).
+\]
+\end{lemma}
+
+\begin{proof}
+We give a concentration argument that keeps the corrections free until the end. Replace the increments $R_{i,a},C_{j,a},G_a$ by arbitrary deterministic arrays $r_{ia},c_{ja},g_a$ in $[0,5k^2]$. Denote by $D^0$ the corresponding maximum using the raw Brownian matrix $A$ in place of $B$.
+
+At a fixed grid point the cells of $D^0$ are independent. As a function of the independent standard normal increments used to construct the path of one cell on $F$, its maximum is $\sqrt{2h}$-Lipschitz. Indeed the linear functional at length $a$ has norm $\sqrt{2a}$, and the maximum preserves the common Lipschitz bound. The average has Lipschitz constant $\sqrt{2h}/k$ by Cauchy--Schwarz. The Gaussian concentration inequality therefore gives
+\[
+ \PP\{|\overline {D^0}-\EE\overline {D^0}|>k^{-1/4}\}
+ \le 2\exp(-k^{3/2}/(4h)).
+\]
+There are $(2k+1)|F|$ parameters. A mesh of size $1/k$ in their box has logarithmic cardinality $O_F(k\log k)$. The union bound still tends to zero after inclusion of all grid points. The maximum changes by at most $3/k$ under rounding of the parameters, as does its expectation.
+
+For the projected path, the maximum over cells, grid points and lengths of $|A_{ij,a}-B_{ij,a}|$ tends to zero in probability by the variance estimate in Chapter~\ref{ch:brown}. On $G(3k)\le5k$ each row and column increment is at most $5k^2$. We may therefore substitute the actual random corrections into the uniform deterministic estimate. There is no conditioning on the event bounding $G$.
+
+For a deterministic vector $w=(w_a)$ define
+\[
+ \Phi(w)=\EE_Z\max_{a\in F}(Z(a)-w_a).
+\]
+The expectation here always uses a fresh scalar Brownian motion. The function is convex. The average of the correction vectors $R_{i,a}+C_{j,a}-G_a$ is $G_a$. Jensen's inequality gives
+\[
+ \overline D\ge\Phi((G_a)_a)-\op(1).
+\]
+Evaluating the maximum at the index selected by $Z(a)-ca$ gives the asserted lower bound by Lemma~\ref{lem:grid}.
+\end{proof}
+
+\section{How much of a table can fit in the increments?}
+
+On an interval where $M\le m$, every cell is at most $km$. Since $Y-D$ is nonnegative entrywise,
+\[
+ Y_{ij}^2\le km(Y_{ij}-D_{ij})+Y_{ij}D_{ij}.
+\]
+Averaging and using $\overline Y=1$ yields
+\[
+ \overline D\le 1-Q(v/k)/m+
+ \frac{\max_{ij}D_{ij}}{km}.
+\]
+The term involving $Q$ is essential. Discarding it gives a lower bound on global reflection which is independent of any concentration of mass.
+
+Write $U_k=\max_{ij,v,a}|B_{ij,a}|$ over the finite grids. Then $U_k=\Op(\sqrt{\log k})$ and
+\[
+ \max_{ij}D_{ij}\le U_k+G_h.
+\]
+A large $G_h$ is allowed. Only its average over the observation points is needed.
+
+\section{Proof of Proposition~\ref{prop:B}}
+
+Take $J=kI$ with $L=k|I|\ge k\lambda$. Lemma~\ref{lem:overlap} gives
+\[
+ \rho\sum_{\mathcal V_J} G_h\le h\Delta_J G\le5hk
+\]
+on an event of probability tending to one. Hence the last term in the upper bound on $\overline D$ has average $\op(1)$, uniformly over the specified intervals. On an interval satisfying the conditions of the proposition, combine the two estimates to obtain
+\[
+ \ell\,\Delta_J G
+ \ge \rho N_J\{f+c\ell-(1-b/m)-\op(1)\}.
+\]
+Here the left side bounds the sum of the weighted increments by Lemma~\ref{lem:overlap}. Divide by $L\ell$ and use $\rho N_J/L\to1$. The bound is strictly larger than $c$ with high probability. Choosing $c$ within the prescribed tolerance of the desired rate finishes the proof. \hfill$\square$
+
+\flathead{Why the argument is global.}
+A uniform mesh with $O(k)$ parameters costs $\exp(O(k\log k))$. Averaging $k^2$ independent cells pays for this cost. For a single row the same mesh would allow one free correction for each of its $k$ observations. The next chapters replace that use of concentration.
+
+\chapter{Replacing the noise of one row}\label{ch:copy}
+\section{The dependence to be removed}
+
+Fix the target row $i$ and an endpoint $v$. Write $u=v-h$. For column $j$ select
+\[
+ a_j=\arg\max_{a\in F}\{A_{ij,a}-ca\}.
+\]
+Use a fixed rule for ties. Across the columns the $a_j$ are independent with common probabilities $p_a$. But the column force $C_{j,a}$ depends on the entire path, including the noise of the selected cell. A replacement of the indicator $\one_{\{a_j=a\}}$ by $p_a$ inside a sum weighted by $C_{j,a}$ needs justification.
+
+We construct a proxy for every difference $C_{j,a}-C_{l,a}$. The proxy is independent of the noise used to choose the lengths. Its accuracy will be certified on most pairs after the concentration estimate is available.
+
+\section{The coupled paths}
+
+Replace the increments of row $i$ of $A$ on $[u,v]$ by an independent Brownian row of the same variance rate. Project the modified noise and solve the reflected equation starting at $Y(u)$. Write $Y'$ for the new path in this window.
+
+For a fixed start let $\mathcal H_{iv}$ be the completed sigma-field generated by the original driving path through $u$, the raw increments of rows other than $i$ on $[u,v]$, and the independent replacement increments on that interval. This is distinct from the increasing filtration used in the martingale estimate below. The solution $Y'$ is measurable with respect to this information, whereas the original increments in row $i$ on the window are independent of it. We use a separate copy for each pair $(i,v)$. We never condition on the collection of all copies.
+
+\fig{\begin{tikzpicture}[xscale=.93,yscale=.64]
+\fill[navy!9](0,0)rectangle(4,4);
+\fill[sea!12](4,0)rectangle(10,4);
+\fill[rust!24](4,1)rectangle(10,2);
+\draw[navy](0,0)rectangle(10,4);
+\draw[navy,dashed](4,-.25)--(4,4.4);
+\node at (2,2.5){\small history};
+\node at (7,3){\small unchanged rows};
+\node at (7,1.5){\small original row $i$};
+\node[below] at (4,0){$u$};\node[below] at (10,0){$v$};
+\draw[sea,->,thick](7,-1.5)--(7,.95);
+\node[below] at (7,-1.5){\small independent row};
+\end{tikzpicture}}{The only original increments left unrevealed in $\mathcal H_{iv}$ are in the shaded row of the current window. The preceding unit interval is part of the history.}
+
+\begin{lemma}\label{lem:copy}
+With probability tending to one, for all copies simultaneously,
+\[
+ \sup_{u\le w\le v}|Y'(w)-Y(w)|^2\le k^{3/2}.
+\]
+\end{lemma}
+\begin{proof}
+For this estimate reveal both driving noises progressively. Let $E_i$ be the orthogonal projection onto the entries of row $i$. The difference of the projected noises has covariance rate $S=4\Pi E_i\Pi$, whence $\tr S\le4k$ and $\|S\|_{\rm op}\le4$.
+
+Set $U=Y'-Y$. The contribution of reflection to the differential of the squared distance is nonpositive. In the cell representation the relevant inner product is
+\[
+ \langle U,\Pi(\dd L'-\dd L)\rangle
+ =-\sum_{r,j}(Y_{rj}\dd L'_{rj}+Y'_{rj}\dd L_{rj}).
+\]
+Thus for a continuous martingale $M$ starting at zero at $u$,
+\[
+ |U(w)|^2\le 4k(w-u)+M(w),\qquad
+ \dd[M]_w\le16|U(w)|^2\dd w .
+\]
+Stop when $|U|^2$ first reaches $b=k^{3/2}$ or the window ends. The stopped quadratic variation is at most $16hb$. For $b>4kh$ the exponential martingale inequality bounds the probability of reaching $b$ by
+\[
+ \exp\!\left(-\frac{(b-4kh)^2}{32hb}\right).
+\]
+There are $O_F(k^2)$ copies. A union bound proves the lemma.
+\end{proof}
+
+\section{Entrywise consequences}
+
+Put $\xi=k^{-1/10}$. On the event of Lemma~\ref{lem:copy}, in any one copy, the number of cells where the difference exceeds $\xi$ at any of the finitely many observation times $v-a$ is at most
+\[
+ |F|k^{3/2}\xi^{-2}=|F|k^{17/10}.
+\]
+We can therefore afford to use only a small fixed fraction of the entries to estimate column differences. The estimate does not locate the cells with large error. A counting argument is required before averaging over the selected rows.
+
+There is a second uniform approximation. With high probability the oscillation of each component of $B-A$ on each of the enlarged windows $[u-1,v]$ is at most $\xi$. By the Brownian maximum inequality, the failure probability is at most
+\[
+ C_F k^3\exp(-c_F k^{4/5}).
+\]
+It suffices to bound deviations from the left endpoint by $\xi/2$. Control between observation points is needed to establish absence of reflection on a full interval.
+
+\chapter{Recovering column differences}\label{ch:median}
+\section{Selecting rows using only raw increments}
+
+Fix $T>0$ and $K>10T$. The letter $K$ in this chapter is a scalar threshold. We will require accuracy only when $G_{h+1}\le T$. In this case call a column good if $C_{j,h+1}\le K$. Let $S$ be the set of good columns. The fraction outside $S$ is at most $T/K$. At most $Tk/K$ rows have $R_{r,h+1}>K$.
+
+For each pair of different columns $j,l$ select rows $r\ne i$ for which both $q=j,l$ satisfy
+\begin{align}
+ A_{rq}(u)-A_{rq}(u-1)&>10K,\label{eq:rise}\\
+ \sup_{u\le w\le v}|A_{rq}(w)-A_{rq}(u)|&\le K.\label{eq:hold}
+\end{align}
+Write $S_{jl}$ for these rows. The selection does not use the good column test. It is measurable with respect to $\mathcal H_{iv}$.
+
+The one-row probability $p$ of this event is a strictly positive constant depending on $K,h$. Positivity follows from the Gaussian tail, the Brownian small-ball probability, independence across columns and independence of the two time intervals. The constant can be very small. We fix it before passing to large $k$.
+
+\begin{lemma}\label{lem:matching}
+With high probability, simultaneously for all $i,v$ and column pairs, $|S_{jl}|\ge pk/2$. Furthermore for every set $E$ of at most $k/10$ rows, all but $O(k^{3/2})$ unordered pairs satisfy
+\[
+ |S_{jl}\cap E|<|S_{jl}|/3 .
+\]
+The exceptional pairs may depend on $E,i,v$.
+\end{lemma}
+\begin{proof}
+For a fixed pair the count is binomial with parameters $k-1,p$. Exponential concentration and a union bound over polynomially many choices give the first assertion.
+
+For fixed $E$, the mean number selected from $E$ is at most $pk/10$. A pair fails the second assertion only if the total count is below $pk/2$ or the count from $E$ is at least $pk/6$. The probability is at most $\exp(-c_p k)$ for all sufficiently large $k$.
+
+Events for disjoint pairs are independent since the tests use raw Brownian coordinates in disjoint columns. For $m=\lceil\sqrt k\rceil$, the probability of any choice of $i,v,E$ and a matching of $m$ failing pairs is bounded by
+\[
+ C_F k^2\,2^k k^{2m}\exp(-c_p km)=o(1).
+\]
+If no such matching exists, the endpoints of a maximal matching of failing pairs cover all the failing edges. Fewer than $2m$ vertices cover at most $2mk$ edges. This proves the assertion for all $E$ at once.
+\end{proof}
+
+\fig{\begin{tikzpicture}[scale=.93]
+\foreach \j in {1,...,8}{\node[circle,draw=navy,inner sep=2pt](n\j) at (1.28*\j,0){\small \j};}
+\foreach \i/\j in {1/2,2/4,2/5,3/6,6/7,6/8}{
+\draw[navy!50] (n\i) to[bend left=37] (n\j);}
+\draw[rust,very thick](n2) to[bend left=37](n4);
+\draw[rust,very thick](n6) to[bend left=37](n8);
+\end{tikzpicture}}{A graph of failing pairs. Disjoint edges have independent selection tests for a fixed excluded set. Endpoints of a maximal matching meet every edge.}
+
+\section{The median estimator}
+
+For each $a\in F$ and $r\in S_{jl}$ form
+\[
+ Z_{r,jl,a}=(A_{rj,a}-Y'_{rj,a})-(A_{rl,a}-Y'_{rl,a}).
+\]
+Here $Y'_{rj,a}$ denotes an increment. Take the median over $r$ and clip it to $[-K,K]$. Call the result $P_{jl,a}$, using zero for an empty set or a diagonal pair and the mean of the two central values for even sample size. Every $P_{jl,a}$ is $\mathcal H_{iv}$-measurable.
+
+Why take a median across rows? The same column difference is visible in every row where both cells remain positive and the copy is accurate. A row where one cell touches zero can contribute an unknown push of its own. We cannot screen for such rows using the original path without consulting the noise we set aside. A strict majority of accurate readings suffices, even if all the other errors point in the same direction.
+
+\begin{lemma}\label{lem:med}
+Uniformly over $i,v$ satisfying $G_{h+1}\le T$, with probability tending to one,
+\[
+ k^{-2}\sum_{j,l\in S}
+ |P_{jl,a}-(C_{j,a}-C_{l,a})|=o(1)
+ \qquad(a\in F).
+\]
+The error can be bounded by $6\xi+O_{F,K}(k^{-3/10})$.
+\end{lemma}
+
+\begin{proof}
+Take $E$ to consist of the rows whose push over the enlarged window exceeds $K$. The uniformity of Lemma~\ref{lem:matching} permits this choice. Fix a good pair for which fewer than a third of the selected rows belong to $E$.
+
+For a selected row outside $E$, \eqref{eq:rise} and the projection error give
+\[
+ Y_{rq}(u)\ge10K-\xi-2K,\qquad q=j,l.
+\]
+The entry was nonnegative at $u-1$ and both its own push and the overall correction have a favorable sign. Throughout $[u,v]$, \eqref{eq:hold} and the same bounds allow a further loss of at most $3K+\xi$. Both entries stay positive. Their own pushes vanish on this window in the sense of having zero increment.
+
+In the original path, the difference of the two quantities $A_{rq,a}-Y_{rq,a}$ is therefore $C_{j,a}-C_{l,a}$ up to $2\xi$. The common terms $R_{r,a}$ and $G_a$ cancel. Replacing the path by the copy costs at most $4\xi$ whenever both cells pass the entrywise test of Chapter~\ref{ch:copy} at all endpoints.
+
+Each failed cell test can affect at most $2k$ ordered column pairs in its row. Summing over failed cells gives $O_F(k^{27/10})$ row-pair incidences. For at most $O_{F,p}(k^{17/10})$ ordered pairs can these failures account for at least a sixth of the selected rows, since $|S_{jl}|\ge pk/2$. Add the exceptions of Lemma~\ref{lem:matching}.
+
+On all remaining good pairs a strict majority of the sample is within $6\xi$ of the true difference. This difference lies in $[-K,K]$ by monotonicity. Clipping cannot increase the error. On the exceptional good pairs the error is at most $2K$. Averaging proves the estimate.
+\end{proof}
+
+The proof deliberately uses two distinct operations. The statistic is constructed for every pair without looking at the original row noise in the window. Its error is certified for a random set of pairs. The certification event need not be independent of that noise.
+
+\chapter{The estimate for a single row}\label{ch:row}
+\section{Centering the selected lengths}
+
+Continue with the notation of the previous chapters. For fixed $a$ let
+\[
+ w_{ja}=\one_{\{a_j=a\}}-p_a .
+\]
+Conditional on $\mathcal H_{iv}$, these are independent and centered as $j$ varies. The statistic involving all column pairs satisfies
+\[
+ \PP\left\{\left|k^{-2}\sum_{jl}w_{ja}P_{jl,a}\right|>z
+ \ \middle|\ \mathcal H_{iv}\right\}
+ \le 2e^{-2kz^2/K^2}.
+\]
+In particular, the $k^2$ terms here give only $k$ independent choices. Given $\mathcal H_{iv}$ the sum is
+\[
+ \sum_j w_{ja} b_j,\qquad b_j=k^{-2}\sum_l P_{jl,a}.
+\]
+Restricting the inner sum to $l\in S$ at this stage could make $b_j$ depend on the very row that determines $w_{ja}$. This explains the order of concentration and removal of columns.
+
+Indeed for each $j$ the coefficient of $w_{ja}$ has absolute value at most $K/k$. The conditional version of Hoeffding's inequality applies. Taking $z=k^{-1/4}$ gives a simultaneous $\op(1)$ bound after a union bound over the cells under consideration, the grid points, and any fixed finite list of thresholds.
+
+The same uniformity holds for the following three estimates:
+\begin{align}
+ \hat p_a:=k^{-1}\sum_j\one_{\{a_j=a\}}&=p_a+\op(1),\label{eq:freq}\\
+ k^{-1}\sum_j B_{ij,a_j}&=f+c\ell+\op(1),\label{eq:gain}\\
+ k^{-1}\sum_j\max_{a\in F}|B_{ij,a}|^2&=\Op(1).\label{eq:second}
+\end{align}
+For the raw noise the summands in each row are independent with exponential moments near zero, since $F$ is finite. Chernoff bounds at each fixed tolerance suffice. The uniform projection estimate transfers the last two statements to $B$. The bound in \eqref{eq:second} holds with a fixed constant outside events of probability tending to zero.
+
+\section{Removing the large columns}
+
+Now restrict to grid points with $G_{h+1}\le T$. Put $e=1-|S|/k$. Dropping all pairs with at least one bad column from the centered sum costs at most $2Ke$. Lemma~\ref{lem:med} and $|w_{ja}|\le1$ then imply
+\begin{align*}
+ \bigg| (1-e)k^{-1}\sum_{j\in S}w_{ja} C_{j,a}
+ &-\left(k^{-1}\sum_{j\in S}w_{ja}\right)
+ \left(k^{-1}\sum_{l\in S} C_{l,a}\right)\bigg|\\
+ &\le 2Ke+\op(1).
+\end{align*}
+The second product has absolute value at most $(e+\op(1))T$ by \eqref{eq:freq}. As $e\le T/K<1/10$, we obtain
+\begin{equation}\label{eq:weighted}
+ \left|k^{-1}\sum_{j\in S}w_{ja} C_{j,a}\right|
+ \le 4Ke+\op(1).
+\end{equation}
+The use of all pairs before restriction avoids conditioning on the random set $S$.
+
+\begin{lemma}[A choice of threshold]\label{lem:dyad}
+Let $K_j=2^j K_0$ for $0\le j<J_0$, with $K_0>10T$. For each grid point under consideration one can choose a threshold from this list with $Ke\le2T/J_0$.
+\end{lemma}
+\begin{proof}
+For each column with increment $z=C_{l,h+1}$, the sum of the thresholds strictly below $z$ is at most $2z$. Hence
+\[
+ \sum_{j<J_0}K_j e(K_j)
+ =k^{-1}\sum_l\sum_{j:K_j<C_{l,h+1}} K_j
+ \le 2G_{h+1}\le2T .
+\]
+Take a term no larger than the average.
+\end{proof}
+
+The number of thresholds is fixed before taking $k$ to infinity. Their maximum may be large, so the positive selection probability in Chapter~\ref{ch:median} can be extremely small. No lower bound on it uniform in the list length is used.
+
+\section{One observation time}
+
+\begin{lemma}\label{lem:one}
+Fix $F,c,T$ and $\eta>0$. With probability tending to one, at every observation point with $G_{h+1}\le T$, for every row $i$ and every column $l$,
+\[
+ 1-\frac{Y_{il}(v)}k
+ \ge f+c\ell-\sum_a\hat p_a R_{i,a}-\eta .
+\]
+The same assertion holds with rows and columns exchanged.
+\end{lemma}
+
+\begin{proof}
+Choose the finite list in Lemma~\ref{lem:dyad}. We can impose \eqref{eq:weighted} and all preceding estimates simultaneously before selecting a threshold. Use $S'=S\setminus\{l\}$ and $q_0=e+1/k$. Apply \eqref{eq:basic} with the selected length $a_j$ for every $j\in S'$, sum and divide by $k$. The left side is bounded above by $1-Y_{il}(v)/k$. We account separately for the four terms on the right.
+
+\flathead{Noise.}
+The loss from discarded columns is at most a fixed constant times $\sqrt{q_0}$ by \eqref{eq:second}. Thus \eqref{eq:gain} gives a lower bound $f+c\ell-O_F(\sqrt{q_0})-\op(1)$.
+
+\flathead{Row.}
+The penalty from $R_i$ is at most $\sum_a\hat p_a R_{i,a}$ by nonnegativity. No bound on the size of this particular row push is needed.
+
+\flathead{Column.}
+We may enlarge $S'$ to $S$ for an upper bound on the penalty. At each length split the selecting indicator into $p_a+w_{ja}$. The constant part contributes at most $p_aG_a$. The remaining sum is controlled by \eqref{eq:weighted}, with total cost $O_F(Ke)+\op(1)$.
+
+\flathead{Overall average.}
+By the frequency estimate the full sum divided by $k$ is $\sum_a p_a G_a+\op(1)$ since $G_a\le T$. Discarding columns costs at most $Tq_0$. This cancels the principal part of the column penalty.
+
+The total error can be made smaller than $\eta$ with probability tending to one by first taking $J_0$ sufficiently large for these fixed parameters, then increasing $k$. Transposing the construction yields the column version on an event of the same probability.
+\end{proof}
+
+\section{An interval inequality with an explicit loss}
+
+The following form retains the cost of discarding times with a large total push. It also treats intervals whose microscopic length is bounded.
+
+\begin{lemma}\label{lem:cost}
+Fix $0\le x<1$, $0<c<(1-x)^{-1}$ and $\theta>0$. There is a finite constant $C=C(x,c,\theta)$ such that with probability tending to one the following holds on every microscopic interval $J=[u,t]\subset[0,3k]$. If $Y_{il}\ge kx$ throughout $J$, then
+\[
+ \min(\Delta_J R_i,\Delta_J C_l)
+ \ge c(t-u)-C-\theta\Delta_J G .
+\]
+The event works for every choice of $i,l$.
+\end{lemma}
+
+\begin{proof}
+We fix the grid first, then the tolerances, then the cutoff $T$ on the total push and finally the finite list of column thresholds. All are fixed before $k$ tends to infinity.
+
+Choose $F$ with $f>1-x$. Choose a small $\eta>0$ and then $\zeta>0$ so that
+\[
+ f+c\ell-\eta-(1-x)>(1+\zeta)c\ell.
+\]
+On the event in \eqref{eq:freq} we may assume $\hat p_a\le(1+\zeta)p_a$ at every grid point, since all $p_a$ are fixed positive numbers. This relative bound avoids multiplying an additive error by a possibly large row increment. Lemma~\ref{lem:one} consequently gives
+\[
+ \sum_a p_a R_{i,a}\ge c\ell
+\]
+at each retained point of $\mathcal V_J$. The threshold $T$ used for retention is chosen so large that $c(h+1)/T\le\theta$ and is kept fixed in that lemma.
+
+Multiply by $\rho$ and sum over retained points. The sum is at most $\ell\Delta_J R_i$ by the overlap bound. Their total weight is at least
+\[
+ t-u-h-1-\rho-(h+1)\Delta_J G/T.
+\]
+The same calculation applies to $C_l$. Dividing by $\ell$ gives the claim with $C=c(h+1+\rho)$ even when the displayed lower bound is negative.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:A}]
+Take $c$ below the desired rate by less than half the prescribed tolerance. For $J=kI$, divide Lemma~\ref{lem:cost} by $k|I|$. On $G(3k)\le5k$ the two error terms are bounded by
+\[
+ C/(k\lambda)+5\theta/\lambda.
+\]
+First choose $\theta$ small, then take $k$ large. This order permits $C$ to depend on $\theta$.
+\end{proof}
+

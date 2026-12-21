@@ -1,0 +1,44 @@
+\documentclass[12pt,oneside,openany]{book}
+\usepackage[paperwidth=6.5in,paperheight=9.5in,inner=.79in,outer=.79in,top=.93in,bottom=.9in,headheight=16pt]{geometry}
+\usepackage{amsmath,amsthm,amssymb,booktabs,array,tikz,fancyhdr}
+\definecolor{sea}{HTML}{006C70}
+\definecolor{rust}{HTML}{AD4825}
+\definecolor{navy}{HTML}{15334B}
+\usepackage[colorlinks,allcolors=sea,hypertexnames=false,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={Sharp Mixing Times for Reflected Brownian Motion on the Birkhoff Polytope}}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\color{sea}\nouppercase{\leftmark}}\fancyhead[R]{\thepage}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter\quad #1}{}}
+\setlength{\emergencystretch}{2em}
+\linespread{1.15}
+\setcounter{tocdepth}{0}
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\N}{\mathbb Z_{\ge0}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathcal E}
+\newcommand{\V}{\operatorname{Var}}
+\newcommand{\D}{\operatorname{diam}}
+\newcommand{\tv}{\mathrm{TV}}
+\newcommand{\mix}{t_{\mathrm{mix}}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\lVert #1\rVert_\infty}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\fig}[2]{\begin{center}\begin{minipage}{\linewidth}\centering #1\par\smallskip\begin{minipage}{.97\linewidth}\small\color{navy}\refstepcounter{figure}\textbf{Figure \thefigure.} #2\end{minipage}\end{minipage}\end{center}}
+\newcommand{\tab}[2]{\begin{center}\begin{minipage}{\linewidth}\centering \small\renewcommand{\arraystretch}{1.2}#1\par\smallskip\begin{minipage}{.97\linewidth}\refstepcounter{table}\textbf{Table \thetable.} #2\end{minipage}\end{minipage}\end{center}}
+\makeatletter
+\let\originalchapterhead\@makechapterhead
+\newcommand{\division}[2]{%
+  \clearpage\refstepcounter{part}\phantomsection
+  \addcontentsline{toc}{part}{Part #1. #2}%
+  \def\@makechapterhead##1{%
+    {\noindent\color{sea}\large\bfseries Part #1\quad #2\par\smallskip
+    \hrule\vspace{16pt}}
+    {\noindent\large\bfseries Chapter \thechapter\par\medskip
+    \noindent\huge\bfseries ##1\par\bigskip}
+    \global\let\@makechapterhead\originalchapterhead}}
+\renewcommand*\l@part[2]{\par\vskip3pt{\noindent\color{sea}\bfseries #1\par}\nobreak}
+\makeatother
+\input{setup}

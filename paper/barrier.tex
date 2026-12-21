@@ -1,0 +1,196 @@
+\chapter{Two moving barriers}\label{ch:compare}
+\section{One-sided increments}
+
+We work with the time $s=v/k$ until the end of this chapter. Define
+\[
+ y_{ij}(s)=Y_{ij}(ks)/k,\quad
+ r_i(s)=R_i(ks)/k,\quad c_j(s)=C_j(ks)/k
+\]
+and $g(s)=G(ks)/k$. Recall that $M=\max y_{ij}$, $Q=q(ks)/k$ and $H=M+Q/2$. We use $\Delta$ for an increment over a common interval of $s$ whenever the endpoints are clear.
+
+By Lemma~\ref{lem:ito},
+\begin{equation}\label{eq:Q}
+ \Delta Q/2=\gamma\Delta s-\Delta g+
+ \frac{N(ks_2)-N(ks_1)}{2k}.
+\end{equation}
+In particular $\Delta Q\le2\Delta s+\op(1)$ on all subintervals of $[0,1/2]$ at once. On a subinterval where a fixed cell is positive in the open interval, there is no increment of its own push, even if it vanishes at an endpoint. Adding the energy identity to its equation gives
+\begin{equation}\label{eq:cell}
+ \Delta(y_{ij}+Q/2)=\Delta s-\Delta r_i-\Delta c_j+\op(1).
+\end{equation}
+The error is bounded by a common random quantity tending to zero in probability by Chapter~\ref{ch:brown} and $\gamma\to1$.
+
+\begin{lemma}
+Simultaneously on all subintervals of $[0,1/2]$,
+\[
+ \Delta H\le\Delta s+\op(1).
+\]
+\end{lemma}
+\begin{proof}
+Take an entry attaining the maximum at the terminal time. If it has no zero, \eqref{eq:cell} and its initial upper bound by $M$ suffice. Otherwise apply \eqref{eq:cell} from its last zero. At that zero its value plus $Q/2$ is at most the initial $Q/2$ plus the elapsed time and the error from \eqref{eq:Q}. Only two error bounds have been used even if the identity of the largest entry changes many times.
+\end{proof}
+
+\section{Choosing the comparison}
+
+At the putative point of contact with a smooth envelope, suppose $M$ is close to $a$ and $Q$ is close to $a^2$, with $0<a<1$. The row and column estimates suggest that the rate of change of $H$ cannot exceed $1-2/(1-a)$. The global estimate suggests that the corresponding upper rate for $Q$ is $2-2/(1-a)$.
+
+Both expressions agree with the derivatives of $z+z^2/2$ and $z^2$ when $z=a$ and $z'=-1/(1-z)$. The solution decreasing from one is $1-\sqrt{2s}$. We need a strict inequality for a first-contact argument. For $0<\delta<1$ introduce
+\[
+ z=1+\delta-\sqrt{2s},\quad
+ U=z+z^2/2,\qquad W=z^2.
+\]
+The shift changes the derivative at a prescribed height and leaves positive slack at time zero.
+
+\tab{\begin{tabular}{lll}
+\toprule
+Quantity&Rate forced at contact&Barrier derivative\\\midrule
+$H$&$-(1+a)/(1-a)$&$-(1+a)/(1+\delta-a)$\\
+$Q$&$-2a/(1-a)$&$-2a/(1+\delta-a)$\\\bottomrule
+\end{tabular}}{The rate forced by reflection is strictly smaller in each row for $0<a<1$. The proof uses interval averages because the reflection measures need not have densities in time.}
+
+\section{Fixing successful paths}
+
+\begin{proof}[Proof of Proposition~\ref{prop:curve}]
+It suffices to prove the result for $0<\delta<1$ because the proposed bounds increase with $\delta$. Suppose the probability of contact stays bounded below along a sequence of starting points and dimensions. Enumerate all uses of Propositions~\ref{prop:A} and \ref{prop:B} with rational thresholds, positive rational minimum lengths and positive rational tolerances. Choose a subsequence so that the first $j$ requirements and the one-sided and identity errors bounded by $1/j$ hold with failure probability smaller than half the assumed contact probability at stage $j$.
+
+Choose one path at each stage satisfying these requirements and exhibiting contact. We now have a deterministic sequence of continuous functions on which every fixed rational requirement eventually holds. In particular the estimates hold on intervals selected from the path, provided their lengths have a fixed positive lower bound. No interchange of a limit over shrinking windows with the dimension limit is used.
+
+Let $t_k$ denote the first time either $H=U$ or $Q=W$. Initially both inequalities are strict. The deterministic bounds $H\le3/2$ and $Q\le1$ imply $t_k\ge\delta^2/2$. Pass to a subsequence on which the contact type is fixed and
+\[
+ t_k\to t\in[\delta^2/2,1/2],\qquad
+ a=z(t)\in[\delta,1].
+\]
+If both touch we may use either type. For a fixed length $0<l<t/2$ take $I_k=[t_k-l,t_k]$ for sufficiently large $k$. The increment of the touching quantity over $I_k$ is at least the increment of its barrier. For either touching quantity $Z$ and its barrier $B_0$ this gives
+\[
+ \liminf_{l\downarrow0}\liminf_{k\to\infty}
+ \frac{Z(t_k)-Z(t_k-l)}{l}\ge B_0'(t).
+\]
+Only the barrier needs a left derivative. The inner limit inferior is taken at fixed positive $l$.
+
+\flathead{Contact of $H$.}
+Fix a terminal maximizing cell $(i,j)$, which may depend on $k$. At the terminal time $y_{ij}\ge z(t_k)$. Read \eqref{eq:cell} backwards from $t_k$ to the last zero in $I_k$ or to the left endpoint if no zero occurs. At every time $w$ on this part of the interval,
+\begin{align*}
+ y_{ij}(w)&\ge U(t_k)-l-Q(w)/2-o(1)\\
+ &\ge U(t_k)-l-W(w)/2-o(1)\\
+ &\ge a-O_\delta(l)-o(1).
+\end{align*}
+The last estimate uses bounded derivatives away from zero. If there were a last zero, this lower bound there would be positive for sufficiently small fixed $l$ and large $k$. Thus the inequality is valid throughout $I_k$.
+
+For each rational $0<x<a$, we may take $l$ so small that Proposition~\ref{prop:A} applies to this cell on the entire interval. At the initial time of $I_k$, $H$ dominates the selected cell plus $Q/2$. Therefore
+\[
+ \limsup_{k\to\infty}\frac{\Delta H}{l}
+ \le 1-\frac2{1-x}.
+\]
+Here and below arbitrarily small rational tolerances have been used. Send $l$ to zero and then $x$ up to $a$. When $a<1$ the upper bound becomes
+\[
+ -\frac{1+a}{1-a}<-\frac{1+a}{1+\delta-a}=U'(t).
+\]
+For $a=1$ the upper bound tends to minus infinity. Both cases contradict contact.
+
+\flathead{Contact of $Q$.}
+For every $w\in I_k$ the one-sided increment bound and the constraint on $H$ give
+\begin{align*}
+ Q(w)&\ge W(t_k)-2l-o(1),\\
+ M(w)&\le U(w)-W(t_k)/2+l+o(1)\\
+ &\le a+O_\delta(l)+o(1).
+\end{align*}
+Choose rational $0<b<a^2$ and $m>a$. For $l$ sufficiently small and fixed, Proposition~\ref{prop:B} and \eqref{eq:Q} imply
+\[
+ \limsup_{k\to\infty}\frac{\Delta Q}{l}
+ \le 2-\frac2{1-b/m}=-\frac{2b}{m-b}.
+\]
+Let $l$ decrease to zero and then $b\uparrow a^2$, $m\downarrow a$. For $a<1$ the result is $-2a/(1-a)$, strictly below $W'(t)$. For $a=1$ it is unbounded below. This eliminates the remaining possibility of contact.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:vanish}]
+At $s=1/2$ we have $z=\delta$. The two barriers give $M\le H<\delta+\delta^2/2$ with probability tending to one. Choose $\delta$ small enough for the given tolerance. The scaling identity $Y(k/2)/k=X(1/(2k))$ gives the assertion.
+\end{proof}
+
+\chapter{Reducing the maximum to logarithmic size}\label{ch:small}
+\section{Using the cost of discarded times}
+
+The interval estimate of Proposition~\ref{prop:A} has a minimum length. The stronger form in Lemma~\ref{lem:cost} is useful after the maximum is $o(k)$ in probability. We return to microscopic time $v$.
+
+The first contact in Chapter~\ref{ch:compare} was a hypothetical violation of a barrier. The restart here is at the deterministic time $v_0=k/2$. At that time we know $P(v_0)/k$ tends to zero in probability, with no rate. For example, a height $\sqrt{k}$ would be consistent with this information. An excursion of duration $\sqrt{k}$ occupies only $1/\sqrt{k}$ units of $s$, below any fixed minimum length. We therefore need a bound whose error remains explicit on short excursions.
+
+Take $x=0$, $c=3/4$ and $\theta=1/16$. Since the process is always nonnegative, on an event of probability tending to one, for all rows and columns and all intervals $J\subset[0,3k]$,
+\[
+ \Delta_J R_i+\Delta_J C_j
+ \ge 2c|J|-2C-2\theta\Delta_J G.
+\]
+The purpose of retaining the last term is to eliminate it using the exact energy identity. Put
+\[
+ a=(1+2\theta)/2=9/16,\qquad
+ W(v)=P(v)+a q(v).
+\]
+The letter $W$ now denotes a statistic of the reflected table.
+
+\begin{lemma}\label{lem:slide}
+There are constants $\kappa>0$ and $C_1<\infty$ such that with probability tending to one the following holds simultaneously for all $0\le u\le v\le3k$ and all cells positive on $(u,v)$:
+\begin{align*}
+ Y_{ij}(v)+a q(v)
+ &\le Y_{ij}(u)+a q(u)\\
+ &\quad-\kappa(v-u)+C_1\log k .
+\end{align*}
+\end{lemma}
+\begin{proof}
+The increment of the cell is at most
+\[
+ \Delta_J B_{ij}-2c|J|+2C+(1+2\theta)\Delta_J G
+\]
+by \eqref{eq:sk}. Adding $a\Delta_J q$ cancels the entire last term. The coefficient of $|J|$ becomes at most $-2c+1+2\theta=-3/8$. Use \eqref{eq:draw} with $b=1/8$ and $\sup |N|\le\log k$, the latter with probability tending to one. Absorb constant terms into $C_1\log k$ and take $\kappa=1/4$.
+\end{proof}
+
+The extra weight on $q$ is small but useful. It absorbs the time spent on windows discarded in the proof of the one-row estimate. This avoids any assumption of a deterministic upper bound on the total reflection in every short interval.
+
+\section{Excursions beginning at zero}
+
+The previous inequality only controls a positive excursion. A different cell may take over after hitting zero. At such a zero the energy term is a strict fraction of $W$, which permits a uniform estimate on the subsequent maximum.
+
+\begin{lemma}\label{lem:restart}
+On the event of Lemma~\ref{lem:slide}, for any $v_0\le v\le3k$,
+\[
+ W(v)\le
+ \max\left\{W(v_0)-\kappa(v-v_0)+E,\,
+ \frac{E}{1-\beta}\right\},
+\]
+where $E=C_1\log k$ and $\beta=a/(1+a)$.
+\end{lemma}
+\begin{proof}
+Since $q\le P$, $a q\le\beta W$. Follow a maximizing cell at time $w$ backwards to its last zero since $v_0$, or to $v_0$ if it had no zero. The estimate gives
+\begin{align*}
+ W(w)\le E+\max\big\{&W(v_0)-\kappa(w-v_0),\\
+ &\sup_{v_0\le u\le w}\{\beta W(u)-\kappa(w-u)\}\big\}.
+\end{align*}
+Fix the desired terminal time $v$ and put
+\[
+ L=\sup_{v_0\le w\le v}\{W(w)-\kappa(v-w)\}.
+\]
+Subtract $\kappa(v-w)$ before taking the supremum in the preceding inequality. Since
+\[
+ \beta W(u)-\kappa(v-u)\le\beta L,
+\]
+we find $L\le E+\max\{W(v_0)-\kappa(v-v_0),\beta L\}$. Solving this scalar inequality proves the claim because $W(v)\le L$.
+\end{proof}
+
+\fig{\begin{tikzpicture}[xscale=1.33,yscale=.76]
+\draw[->](0,0)--(7,0) node[right]{$v-v_0$};
+\draw[->](0,0)--(0,5.5);
+\draw[sea,very thick](0,5)--(4,1)--(6.6,1);
+\draw[rust,dashed](0,1)--(4,1);
+\node[anchor=west] at (3.5,4.3){\small slope $-\kappa$};
+\draw[->](3.5,4.1)--(2,3.05);
+\node[above] at (5.2,1){\small $E/(1-\beta)$};
+\end{tikzpicture}}{The bound in Lemma~\ref{lem:restart}. The return to zero of an individual coordinate costs at most a fraction $\beta$ of the current bound, plus the error.}
+
+\section{Choice of the restart time}
+
+\begin{proof}[Proof of Proposition~\ref{prop:small}]
+Take $v_0=k/2$. By Proposition~\ref{prop:vanish} and $q\le P$,
+\[
+ W(v_0)\le (1+a)P(v_0)=\op(k).
+\]
+For fixed $\epsilon>0$, with probability tending to one this is at most $\kappa\epsilon k/2$. The decreasing term in Lemma~\ref{lem:restart} is then negative for all $v\ge v_0+\epsilon k$ for sufficiently large $k$. The second term bounds $P(v)$ by a fixed multiple of $\log k$ throughout the required interval.
+\end{proof}
+
+In particular the same maximum bound holds at the beginning and end of any subsequent smoothing interval contained in $[(1/2+\epsilon)k,2k]$. These are deterministic observation times. We do not condition the process on future success of an excursion estimate when applying its Markov property.
+

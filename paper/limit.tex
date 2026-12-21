@@ -1,0 +1,191 @@
+\chapter{Identifying the boundary condition}
+\section{The discrete energy}
+
+Let $\mathcal R$ consist of the $\binom{k}{2}^2$ rectangles
+\[
+ g=(e_i-e_j)(e_l-e_m)^\top,\qquad i<j,\quad l<m .
+\]
+There is one orientation per rectangle. For a function on $S_n$ define
+\[
+ D_g^n f(z)=
+ \begin{cases}
+ n(f(z+g/n)-f(z))&z+g/n\in S_n,\\
+ 0&\text{otherwise}.
+ \end{cases}
+\]
+Only in this discrete difference do we set the derivative to zero on a missing edge. The limiting test functions will be unrestricted on the boundary.
+
+\begin{lemma}\label{lem:energy}
+For functions $f,h$ on $S_n$,
+\[
+ n^2\langle f,(I-K_n)h\rangle_{\mu_n}
+ =p\sum_{g\in\mathcal R}\langle D_g^n f,D_g^n h\rangle_{\mu_n}.
+\]
+In the tangent space,
+\[
+ p\sum_{g\in\mathcal R}g\otimes g=d^{-1}I_V .
+\]
+\end{lemma}
+\begin{proof}
+Symmetry writes the left side as half the sum over directed edges of the products of increments times the scaled conductance. The two orientations give identical contributions, leaving the factor $p$. The matrix of the quadratic form $\sum_{i<j}(w_i-w_j)^2$ is $kI-\J$. Its tensor product with itself is $k^2\Pi$ in matrix coordinates. Multiplication by $p=1/(k^2(k-1)^2)$ proves the second identity.
+\end{proof}
+
+For smooth $f$ restricted to the grid, the energy is bounded by a constant depending on $k$ and the gradient bound. A separate consistency check in the relative interior gives
+\[
+ n^2(K_n-I)f\longrightarrow d^{-1}\Delta f.
+\]
+At a face a first-order term can remain because of rejected steps. We identify the operator at the boundary through the symmetric form.
+
+\section{Weak derivatives of evolving data}
+
+Choose $f$ smooth on a neighborhood in the affine hull and set
+\[
+ u_n(t,z)=K_n^{\lfloor n^2t\rfloor}f(z).
+\]
+On a kernel subsequence as in Chapter~22 the limit at positive times is
+\[
+ u(t,z)=\int_{\B} h(t,z,w)f(w)\dd\mu(w).
+\]
+Convergence is uniform over $S_n$ on compact positive time intervals. This follows from uniform kernel convergence and weak convergence of the measures, using a finite net of the continuous functions of $w$ parametrized by $t,z$.
+
+The discrete energies of $u_n(t)$ are bounded uniformly in $n,t$ by the initial energies, by the spectral theorem. Fix $T>0$. For each $g$ the measures
+\[
+ D_g^n u_n(t,z)\dd\mu_n(z)\dd t
+\]
+have bounded total variation on $[0,T]\times\B$. After further extraction they converge weakly to signed measures. Against a continuous function $\psi$ the absolute value of each limit functional is bounded by
+\[
+ C\left(\int_0^T\int_{\B} |\psi|^2\dd\mu\dd t\right)^{1/2}.
+\]
+This follows from Cauchy--Schwarz and weak convergence of the product measures. The limit is therefore represented by an $L^2$ density.
+
+For a smooth test compactly supported in the relative interior and away from the time endpoints, shifting by $g/n$ in the lattice sum gives
+\[
+ \int D_g^nu_n\,\psi\dd\mu_n
+ =-\int u_n\, n(\psi(z)-\psi(z-g/n))\dd\mu_n
+\]
+for large $n$. There is no boundary term on this support. The right side, integrated in time, identifies the limit density as $\partial_g u$. Relative boundary has zero volume, and $\mathcal R$ spans $V$, so $u\in L^2([0,T],H^1(\B))$.
+
+\section{Testing up to the faces}
+
+Take a smooth time-dependent test function $\phi$ on the closed body with $\phi(T)=0$. In the energy pairing one may replace $D_g^n\phi$ by $\partial_g\phi$ with error tending to zero. On a valid edge the difference is $O(1/n)$, uniformly. On an invalid edge $D_g^nu_n$ is zero. This argument uses only bounded energy and never assumes that the energy of $u_n$ in a thin layer is negligible.
+
+The two uses of test functions have different purposes. Interior tests identify the density of the limiting differences. The $L^2$ bound rules out a separate part of that limit supported on a face. We can therefore pair the differences with a smooth gradient all the way to the boundary. If we also required the heat equation tests to vanish there, we would lose the information that determines the flux.
+
+To make the time scaling explicit put $\delta=n^{-2}$, $u_j=K_n^j f$, $\phi_j=\phi(j\delta,\cdot)$. The exact one-step relation is
+\[
+ \langle u_{j+1}-u_j,\phi_j\rangle_{\mu_n}
+ =-\delta p\sum_g\langle D_g^n u_j,D_g^n\phi_j\rangle_{\mu_n}.
+\]
+Summing for $j=0,\ldots,m-1$ gives on the left
+\begin{align*}
+ \langle u_m,\phi_{m-1}\rangle_{\mu_n}
+ &-\langle f,\phi_0\rangle_{\mu_n}\\
+ &-\sum_{j=1}^{m-1}\langle u_j,\phi_j-\phi_{j-1}\rangle_{\mu_n}.
+\end{align*}
+Choose $m=\lfloor T/\delta\rfloor$. The terminal term tends to zero. Uniform boundedness of $u_n$ controls the time integral near zero, and the energy bound controls the gradient pairing on the same interval. Smoothness of $\phi$ permits shifting its time argument by one mesh step. Passing to the limit using Lemma~\ref{lem:energy} gives
+\begin{equation}\label{eq:weak}
+ \begin{split}
+ -\int_0^T\langle u,\partial_t\phi\rangle_\mu\dd t
+ &+\frac1d\int_0^T\langle\nabla u,\nabla\phi\rangle_\mu\dd t\\
+ &=\langle f,\phi(0)\rangle_\mu .
+ \end{split}
+\end{equation}
+This is the weak Neumann equation. In particular there is no extra surface measure carrying a holding time in the limit.
+
+\section{Uniqueness of the kernel}
+
+For the difference $w$ of two solutions of \eqref{eq:weak}, use the test $\phi(t)=\int_t^T w(s)\dd s$. To justify it, approximate $w$ in $L^2([0,T],H^1)$ by smooth functions, then take their integrals from $t$ to $T$. Smooth spatial approximation holds by extension and convolution, or by contraction towards the barycenter before convolution. Both the test gradients and the time derivatives converge in the needed spaces. The result is
+\[
+ \int_0^T\|w(t)\|_2^2\dd t+
+ \frac1{2d}\left\|\int_0^T\nabla w(t)\dd t\right\|_2^2=0 .
+\]
+The semigroup $P_{t/d}$ of Chapter~\ref{ch:brown} solves the equation. Thus $u(t,z)=P_{t/d}f(z)$ almost everywhere and then everywhere at positive times by continuity and full support. Smooth functions are uniformly dense in continuous functions on $\B$, so the kernel is uniquely determined. Every extracted subsequence has this same limit. In terms of the continuous density $h_s(z,w)$ of Chapter~\ref{ch:finish}, we have proved
+\[
+ \sup_{a\le t\le b,\ z,w\in S_n}
+ |H_{\lfloor n^2t\rfloor}(z,w)-h_{t/d}(z,w)|\to0
+\]
+for all $0<a<b<\infty$. This holds for rows starting on any face, including a prescribed permutation vertex.
+
+\chapter{Profiles, thresholds and examples}\label{ch:profile}
+\section{All starting points and all times}
+
+At a lattice point $z$ the stationary distance is
+\[
+ D_n(nz,m)=\frac12\int_{S_n}|H_m(z,w)-1|\dd\mu_n(w).
+\]
+For $m=\lfloor n^2t\rfloor$, the result of the preceding chapter shows convergence to $F_k(z,t/d)$ uniformly on compact positive time intervals. To replace the lattice integral by a volume integral, take a finite uniform net in the compact family
+\[
+ \{w\mapsto |h_{t/d}(z,w)-1|:z\in\B,\ a\le t\le b\}.
+\]
+On each member of the finite net weak convergence suffices.
+
+\flathead{Small times.}
+Let $\eta>0$. A Frobenius ball of radius $\eta$ in scaled coordinates has $\mu_n$-mass at most $C(\eta+1/n)^d$ by lattice counting. Its complement has graph distance greater than $n\eta/2$ from the center since the original step length is two. For $1\le m\le n^2t$ the upper bound in \eqref{eq:tailwalk} applies with $R=\eta/(2\sqrt t)$. For $m=0$ the probability outside the ball is zero.
+
+Choose $\eta$ small and then $t$ small. Testing the ball shows that all the discrete distances on this initial time interval are arbitrarily close to one for large $n$. The continuous distances obey the same conclusion by convergence at each fixed positive time, the density of lattice points and continuity in the starting point. At time zero the discrete distance is $1-1/M_n$.
+
+\flathead{Large times.}
+Fix $s>0$. The positive minimum of $h_s$ on the compact product provides $0<c_s<1$ such that $P_s(z,\cdot)\ge c_s\mu$ for every $z$. Subtract this common mass and normalize to obtain
+\[
+ F_k(z,t+s)\le(1-c_s) F_k(z,t).
+\]
+Iteration gives uniform convergence to zero. Choose a fixed large time at which the limiting distances are small and apply the compact-interval result there. Monotonicity bounds all later discrete distances. The first assertion of Theorem~\ref{th:profile} follows.
+
+\section{Crossing a fixed threshold}
+
+Strict decrease for a specified start requires ruling out exact stationarity at a finite time. If $F_k(z,t)=0$ at positive time, continuity in $w$ gives $h_t(z,w)=1$ everywhere. In particular
+\[
+ 0=h_t(z,z)-1=\int_{\B} (h_{t/2}(z,w)-1)^2\dd\mu(w).
+\]
+Thus the same row is stationary at half the time. Iteration contradicts the estimate near zero. The contraction just proved now implies strict decrease, for every row and for the supremum. This also explains why an average over starting states would be inadequate for the vertex conclusion.
+
+\begin{proof}[Completion of Theorem~\ref{th:profile}]
+For fixed $\alpha$ the equation $F_k(z,s)=\alpha$ has exactly one solution $\tau_k(z,\alpha)$. These solutions lie in a common compact subinterval of $(0,\infty)$ and are continuous in $z$, by subsequence compactness and uniqueness.
+
+Set $b(z)=d\tau_k(z,\alpha)$. For $0<\eta<\min b$ the functions $F_k(z,(b(z)-\eta)/d)-\alpha$ and $\alpha-F_k(z,(b(z)+\eta)/d)$ have positive minima. The uniform convergence of profiles brackets every discrete crossing between the two corresponding rounded times, up to one step. Letting $\eta$ go to zero proves the second assertion.
+\end{proof}
+
+\section{Order of limits}
+
+\begin{proof}[Proof of Theorem~\ref{th:discrete}]
+Taking the maximum on the dense grids and evaluating at the particular grid point $I$ gives
+\[
+ \lim_{n\to\infty}T_{k,n}^\sigma(\alpha)/n^2
+ =d\tau_k^\sigma(\alpha),\qquad \sigma\in\{I,*\}.
+\]
+The passage to a maximum uses continuity of the threshold function. Dividing by $k$ gives $(d/k^2)k\tau_k^\sigma(\alpha)$ on the right. Since $d/k^2\to1$, Theorem~\ref{th:main} applies.
+
+At $\lfloor ckn^2\rfloor$ steps the corresponding heat time is $ck/d$. Multiplying by $k$ gives $ck^2/d\to c$. For $c\ne1/2$ we can bracket this last number between two fixed points on the same side of $1/2$. The profile conclusion follows by monotonicity.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:obstruction}]
+Use $n=k$. For an unscaled table $a$ put $W=k^2-\tr a$ and let $S$ be the number of positive cells. Every positive off-diagonal entry contributes at least one to $W$, so $S\le k+W$.
+
+A signed rectangle is specified by the unordered pair of cells to be decreased, in distinct rows and columns. For a legal proposal these cells are positive. The sum over legal proposals of the number of decremented diagonal entries is at most $kS$ by counting the chosen diagonal cell first. Write $D=k^2(k-1)^2$. Each proposal has probability $1/D$, and increases to the trace only help the upper bound. Hence
+\[
+ \EE[W_{j+1}-W_j\mid a_j]\le k(k+W_j)/D .
+\]
+Since $W_0=0$, iteration gives $\EE(k+W_j)\le k e^{kj/D}$. At the time in the proposition this is $k^{2-\delta+o(1)}=o(k^2)$. With probability tending to one, the trace exceeds $k^2/2$. At stationarity its expectation is $k$, so the probability of the same event is at most $2/k$. This proves the asserted separation and divergence.
+\end{proof}
+
+\section{The segment revisited}
+
+\begin{proof}[Proof of Proposition~\ref{prop:segment}]
+The derivative of $x(u)$ has length two. In arclength the Neumann eigenfunctions are the constant and the functions $\sqrt2\cos(j\pi u)$ for $j\ge1$ with respect to normalized volume. The eigenvalues of the negative generator are $j^2\pi^2/4$. The expansion gives the stated density.
+
+To see endpoint maximality, let $g_t$ be the heat kernel from zero on the circle of circumference two for generator $\partial_u^2/4$, relative to uniform probability. Its Fourier expansion has constant term one and cosine coefficients $2e^{-j^2\pi^2t/4}$. The interval kernel from $u$, as a function of $w$, is
+\[
+ \tfrac12\{g_t(w-u)+g_t(w+u)\}.
+\]
+This is even and periodic, so its TV distance to the constant density can be computed on the full circle. Convexity and translation invariance bound it by the distance of $g_t$ from one. At $u=0$ the two terms coincide and equality holds. Symmetry gives the other endpoint.
+
+For the finite path, use the vectors
+\[
+ f_j(l)=\cos\big(j\pi(l+1/2)/(n+1)\big),
+ \quad 0\le l\le n .
+\]
+At an interior site the averaging weights $1/4,1/2,1/4$ yield the multiplier $(1+\cos(j\pi/(n+1)))/2$. The same calculation holds at either endpoint by extending the vector to the adjacent ghost site with the endpoint value. The multipliers are distinct for $j=0,\ldots,n$ and give the full spectrum.
+\end{proof}
+
+For instance the inverse gap at $k=2$ is $\csc^2(\pi/(2(n+1)))$. Its ratio to $n^2$ tends to $4/\pi^2$, the reciprocal of the first nonzero Neumann eigenvalue on the induced segment. This check uses the exact holding weights at both endpoints.
+

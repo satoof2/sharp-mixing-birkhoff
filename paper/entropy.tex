@@ -1,0 +1,226 @@
+\chapter{Transportation through exponential variables}\label{ch:transport}
+\section{Relative entropy off the affine hull}
+
+We prove Proposition~\ref{prop:transport} in the ambient space $\R^{k\times k}$. The auxiliary product distribution need not satisfy the margin equations. The measures at the two ends of the comparison do satisfy them.
+
+Write $m=k^2$, $r=m-d=2k-1$, and let $V_k$ be the $d$-dimensional volume of $k\B$. The affine hull is $\J+V$. Use orthonormal frames in $V$ and $V^\perp$ so that product volume in these coordinates is ambient volume. Let $\mathsf Q$ be the law of $m$ independent mean-one exponentials arranged in a square.
+
+For Borel probabilities define
+\[
+ D(\nu\Vert\gamma)=\int f\log f\dd\gamma,\qquad
+ f=\frac{\dd\nu}{\dd\gamma},
+\]
+when this derivative exists, with $0\log0=0$. A direct comparison to $\mathsf Q$ gives infinite relative entropy for a law on the polytope. The following volume estimate quantifies the cost of giving the law a small thickness in the $r$ missing directions.
+
+\begin{lemma}\label{lem:vol}
+The relative volume satisfies
+\[
+ \log V_k\ge m-\frac r2\log(2\pi e).
+\]
+\end{lemma}
+\begin{proof}
+Project a sample from $\mathsf Q$ orthogonally onto $V^\perp$. Its density $g$ with respect to relative Lebesgue measure there is the integral of the product density on the corresponding translate of $V$. The projected law has mean $\J$ and identity covariance on this subspace.
+
+The density is log concave by marginalization. In this particular case one can see the assertion directly. On each slice the sum of all entries is fixed, so the exponential factor is constant. The volumes of the sections of the positive orthant are log concave on their support by inclusion of Minkowski combinations and Brunn--Minkowski. Multiplication by the exponential of a linear functional preserves this property.
+
+The mean lies in the interior of the support because the original mean matrix has positive entries. The slice there has density factor $e^{-m}$ and volume $V_k$. Thus
+\[
+ \log V_k-m=\log g(\J)\ge\int g\log g
+ \ge-\frac r2\log(2\pi e).
+\]
+The first inequality is Jensen's. The second is nonnegativity of entropy relative to the Gaussian with the same mean and covariance. The integrals are finite, for example by the exponential tail and the polynomial volume bound obtained from the total mass on a section.
+\end{proof}
+
+\section{Adding the missing directions}
+
+Take a random table $Y$ with law $\nu$ as in Proposition~\ref{prop:transport}. Let $U_0$ be independent of $Y$ and uniform in the radius $1/k$ ball in $V^\perp$. Set
+\[
+ Z=Y+\J/k+U_0,\qquad \nu'=\cL(Z).
+\]
+The deterministic translation provides enough space for the ball even if a coordinate of $Y$ vanishes. Every entry of $Z$ belongs to $[0,L+2/k]$.
+
+\fig{\begin{tikzpicture}[xscale=1,yscale=.93,>=stealth]
+\draw[navy,->](0,0)--(8,0)node[right]{$V$};
+\draw[navy,->](0,0)--(0,4)node[above]{$V^\perp$};
+\draw[sea,very thick](1,.9)--(7,.9);
+\fill[sea!12](1,2.1)rectangle(7,3.1);
+\draw[sea,thick](1,2.1)rectangle(7,3.1);
+\draw[navy,dashed](1,2.6)--(7,2.6);
+\draw[rust,->,thick](2,.9)--(2,2.6);
+\node[below] at (4,.9){\small original slice};
+\node[above] at (4,3.1){\small translated slice with noise};
+\draw[<->](7.35,2.1)--(7.35,3.1);
+\node[right] at (7.35,2.6){$2/k$};
+\end{tikzpicture}}{Orthogonal coordinates used for the entropy calculation. The vertical direction represents all $2k-1$ constraints. Thickness is exaggerated.}
+
+Write $b_r$ for the volume of the radius $1/k$ ball in $\R^r$. The projection of $Z$ onto $V$ determines $Y$ by adding $\J$. The orthogonal component determines $U_0$. If $f$ is the density of $\nu$ relative to $\widehat\mu$, the ambient density of $Z$ on its support is $f(Y)/(V_k b_r)$. The expected sum of its coordinates is $m+k$. The product exponential density thus gives the exact identity
+\[
+ D(\nu'\Vert\mathsf Q)=D(\nu\Vert\widehat\mu)
+ +m+k-\log V_k-\log b_r.
+\]
+The ball contains a cube of side $2/(k\sqrt r)$. Lemma~\ref{lem:vol} and $r=2k-1$ give
+\begin{equation}\label{eq:thick}
+ D(\nu'\Vert\mathsf Q)=O_C(k\log k).
+\end{equation}
+The estimate has the scale of the number of constraints times a logarithm, even though the probability density now lives in $k^2$ dimensions.
+
+\section{A coordinate coupling}
+
+\begin{lemma}
+Let $\lambda$ be a probability law on the positive orthant in $\R^m$, absolutely continuous relative to a product probability $Q=\bigotimes_{i=1}^m Q_i$ with finite relative entropy. There is a coupling $(Z,W)$ of $\lambda,Q$ satisfying
+\[
+ \EE\#\{i:Z_i\ne W_i\}\le
+ \sqrt{mD(\lambda\Vert Q)/2}.
+\]
+\end{lemma}
+
+\begin{proof}
+Reveal the coordinates in a fixed order. Given both histories up to step $i-1$, take a maximal coupling of the law of $Z_i$ conditional on its own history and the fixed law $Q_i$. One may sample their common part using the smaller density with respect to $Q_i$ and then, on the complementary event, sample the two disjoint residual laws. This prescription is measurable in the conditional densities. History values on null sets may be assigned the product transition.
+
+At each step the second marginal is $Q_i$ independently of both histories. The first marginal has its prescribed conditional law. Hence this procedure gives the desired joint distribution. The mismatch probability at a step is the conditional total variation distance. By Pinsker's inequality it is at most the square root of half the conditional relative entropy. Taking expectations, summing and applying Cauchy--Schwarz gives the result by the chain rule for relative entropy.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:transport}]
+Couple $\nu'$ to $\mathsf Q$ by the lemma, and denote the exponential sample by $W$. By \eqref{eq:thick} the expected number of mismatches is $O_C(k^{3/2}\sqrt{\log k})$. Clip $W$ at level $2L$ coordinatewise to obtain $W^b$. For large $k$, $Z$ is already below this level. Consequently
+\begin{align*}
+ \EE|Z-W^b|^2&\le4L^2\EE\#\{i:Z_i\ne W_i\},\\
+ \EE|W^b-W|^2&=2m e^{-2L}.
+\end{align*}
+The last identity follows by integrating the exponential tail. Also $|Z-Y|\le1+1/k$. The triangle inequality in $L^2$ gives
+\[
+ W_2^2(\nu,\mathsf Q)=O_C(k^{3/2}\log^{9/2}k).
+\]
+A mismatch count alone cannot control a single exponential outlier. Clipping bounds the cost per mismatch and leaves a tail cost depending only on the exponential marginal.
+
+Apply this argument separately to each measure in the proposition, then use the triangle inequality for the transportation distance. Both endpoints lie on the same convex polytope, so the final distance uses its intrinsic Euclidean metric.
+\end{proof}
+
+\chapter{Smoothing and the mixing threshold}\label{ch:finish}
+\section{Heat flow from a singular law}
+
+We spell out the analytic input with its normalization. On a closed bounded convex polytope with normalized relative volume $\pi$, write $S_t$ for the semigroup of the Neumann Laplacian. For $p>1$ and bounded nonnegative $f$ we use
+\begin{equation}\label{eq:har}
+ |S_tf(x)|^p\le S_t(f^p)(y)
+ \exp\!\left(\frac{p|x-y|^2}{4(p-1)t}\right).
+\end{equation}
+This is the zero-curvature instance of Li's inequality \cite[Theorem 3.1]{li}. We give the details of the geometric hypotheses to cover corners as initial points.
+
+The intrinsic metric is Euclidean since the body is convex. Relative volume has displacement-convex entropy by Euclidean displacement convexity: the straight-line transport interpolation of two laws supported on the body remains in the body. The constant normalization of volume adds a constant to the entropy. The Cheeger energy is half the usual integral of squared weak gradient. For the lower inequality restrict Lipschitz approximations to the interior and use weak lower semicontinuity. For the upper inequality approximate Sobolev functions by smooth restrictions, using extension from the Lipschitz domain and convolution. The boundary has zero relative volume. The energy is quadratic, giving the $\mathrm{RCD}(0,\infty)$ condition. The semigroup in \eqref{eq:har} is thus the weak Neumann heat flow already constructed. For continuous test functions the two continuous representatives agree everywhere by full support. At each fixed starting point and positive time these functions determine the transition law on the compact body. Thus the pointwise inequality also applies to bounded Borel functions of the reflected process, including starts at corners.
+
+\begin{lemma}\label{lem:costent}
+For any two initial laws on the polytope,
+\[
+ D(\nu S_t\Vert\gamma S_t)\le W_2^2(\nu,\gamma)/(4t).
+\]
+\end{lemma}
+\begin{proof}
+Apply \eqref{eq:har} to $f=e^{g/p}$ with bounded $g$. Taking logarithms and letting $p$ tend to infinity gives
+\[
+ S_tg(x)\le\log S_t e^g(y)+|x-y|^2/(4t).
+\]
+Integrate against any coupling of $\nu,\gamma$, use concavity of the logarithm, and minimize over the coupling. The supremum over $g$ in the variational formula for relative entropy gives the assertion.
+\end{proof}
+
+For comparison, the case $p=2$ of \eqref{eq:har}, integrated over $y$, bounds the $L^2(\pi)$ norm of the density from $x$ by $\exp(\mathrm{diam}(K)^2/(4t))$. Another time $u$ multiplies the centered norm by at most $\exp(-u/C_P)$. Choosing $t$ of order $\mathrm{diam}(K)\sqrt{C_P}$ and $u$ of the same order plus $O(C_P)$ yields the second bound of Chapter~4.
+
+\section{Three further time intervals}
+
+We now work on $k\B$. Fix $0<\epsilon<1/8$, put
+\[
+ t_0=(1/2+\epsilon)k,\qquad u=\epsilon k.
+\]
+Our goal is uniform convergence of the distance to zero at $t_0+3u$. The precise number of intervals only affects the choice of $\epsilon$.
+
+It helps to read the estimates backwards. To use the spectral gap for time $u$, we will truncate a density at $e^h$ with $h\ll u/C_P$. To lose little mass we also need the entropy to be $o(h)$. The first entropy bound of order $k\log k$ cannot guarantee both requirements. Transport followed by a second application of heat flow leaves room for $h=k^{3/4}$.
+
+\flathead{First interval.}
+By Proposition~\ref{prop:small}, for a fixed $C$ sufficiently large, the event $P(t_0)\le C\log k$ has probability $1-o(1)$. Condition the law at $t_0$ on that event and call the resulting law $\sigma$. The operation changes the law in TV by $o(1)$ uniformly in the initial table. Use the independent coupling with $\widehat\mu$. Since $q\le P$ and $\EE_{\widehat\mu}q\le2$,
+\[
+ W_2^2(\sigma,\widehat\mu)
+ \le 2k^2(C\log k+2).
+\]
+Set $\nu=\sigma\widehat P_u$. By Lemma~\ref{lem:costent} and stationarity,
+\[
+ D(\nu\Vert\widehat\mu)=O_\epsilon(k\log k).
+\]
+
+\flathead{Restriction after evolution.}
+Let $E=\{y:\max y_{ij}\le\log^2 k\}$. Its probabilities under $\nu$ and $\widehat\mu$ both tend to one. For the former use Proposition~\ref{prop:small} at $t_0+u$ and the fact that the first conditioning discarded $o(1)$ mass. For the latter use Lemma~\ref{lem:tail}. Denote conditional laws by subscripts. The chain rule gives
+\[
+ \nu(E)D(\nu_E\Vert\widehat\mu_E)
+ \le D(\nu\Vert\widehat\mu).
+\]
+Changing the reference back to $\widehat\mu$ adds $-\log\widehat\mu(E)$. The two laws $\nu_E,\widehat\mu_E$ thus meet the hypotheses of Proposition~\ref{prop:transport}.
+
+\flathead{Second interval.}
+Write $\lambda=\nu_E\widehat P_u$, $\gamma=\widehat\mu_E\widehat P_u$. By positivity and invariance, $\gamma\le\widehat\mu/\widehat\mu(E)$. Consequently
+\begin{align*}
+ D(\lambda\Vert\widehat\mu)
+ &\le D(\lambda\Vert\gamma)-\log\widehat\mu(E)\\
+ &\le W_2^2(\nu_E,\widehat\mu_E)/(4u)-\log\widehat\mu(E)\\
+ &=O_\epsilon(k^{1/2}\log^{9/2} k).
+\end{align*}
+The metric comparison concerns two laws on the polytope. The auxiliary exponential product law has disappeared before application of the heat inequality.
+
+\flathead{Third interval.}
+Let $f$ be the density of $\lambda$ relative to $\widehat\mu$ and put $h=k^{3/4}$, $b=f\one_{\{f\le e^h\}}$. Since $z\log z\ge-1/e$, the removed mass satisfies
+\[
+ a=\int(f-b)\dd\widehat\mu
+ \le \frac{D(\lambda\Vert\widehat\mu)+1/e}{h}=o(1).
+\]
+The removed portion and a stationary portion of the same mass differ by at most $a$ in TV after any further evolution. For the rest, $\int b^2\dd\widehat\mu\le e^h$. Centering the density, using reversibility and applying Lemma~\ref{lem:gap} gives
+\[
+ \|\lambda\widehat P_u-\widehat\mu\|_{\tv}
+ \le a+\tfrac12\exp(h/2-u/C_P)=o(1).
+\]
+Indeed $C_P=O(\log k)$ in this dilation, so $u/C_P$ dominates $h$. The two restrictions each cost $o(1)$ in TV and these errors can only decrease under subsequent transitions. This proves the claimed uniform bound for the original process.
+
+\section{The continuous main theorem}
+
+\begin{proof}[Proof of Theorem~\ref{th:main} and Corollary~\ref{co:ratio}]
+For any $c>1/2$ choose $\epsilon$ small enough that $1/2+4\epsilon<c$. The time just treated in the $Y$ clock corresponds to $(1/2+4\epsilon)/k$ for $X$. Contraction in TV gives the upper half of the theorem. Lemma~\ref{lem:early} gives the lower half for $I$, hence also for the worst case.
+
+For a fixed threshold $\alpha$, the two distances at $(1/2-\delta)/k$ and $(1/2+\delta)/k$ are eventually strictly on opposite sides of $\alpha$ for every fixed $0<\delta<1/2$. This sandwiches both mixing times. Taking ratios of the resulting positive asymptotic equivalents gives the corollary.
+\end{proof}
+
+\section{A bound on the window}
+
+We verify the regularity requirements for Salez's estimate \cite[Theorem 1]{salez}. This step is independent of the proof of the location. In this section the body is $\B$.
+
+For each fixed $k$ and $t>0$, \eqref{eq:har} gives a bounded map $P_t:L^2(\mu)\to L^\infty(\mu)$, with point evaluations defined everywhere. Let $h_t(x,\cdot)$ be the density representing evaluation at $x$. For two starting points the same inequality gives
+\[
+ \int\left(\frac{\dd P_t(x,\cdot)}{\dd P_t(y,\cdot)}-1\right)^2
+ \dd P_t(y,\cdot)\le e^{|x-y|^2/(2t)}-1
+\]
+by duality. Hence $P_t$ sends bounded functions to Lipschitz functions. By splitting time and using symmetry, the kernel
+\[
+ h_t(x,y)=\langle h_{t/2}(x,\cdot),h_{t/2}(y,\cdot)\rangle_\mu
+\]
+is bounded and Lipschitz in both variables. For instance, a split into quarters first gives uniformly bounded densities at time $t/2$ by Cauchy--Schwarz. Transition laws at any positive time are mutually equivalent by \eqref{eq:har} and equivalent to $\mu$ by invariance. The inner product is strictly positive. Compactness gives a positive lower bound.
+
+For fixed $x$, $f=h_t(x,\cdot)$ belongs to the generator domain by the spectral theorem applied after a half step in time. If $\Phi$ is smooth near the range of $f$, testing the weak equation against $\Phi'(f)$ times a test function gives
+\[
+ \Delta\Phi(f)=\Phi'(f)\Delta f+\Phi''(f)|\nabla f|^2.
+\]
+The right side belongs to $L^2$ by the Lipschitz bound. This verifies the chain rule and domain conditions also for $\log f$, squares and products of the required functions. For $g=\log f$ and $s>0$, $P_sg$ is Lipschitz by synchronous contraction and belongs to the generator domain by spectral calculus. The same weak chain rule puts $(P_sg)^2$ in that domain. At $s=0$ the preceding argument applies directly. Thus the generator definition of the squared gradient is valid on both sides of the curvature inequality.
+
+The gradient bound
+\[
+ |\nabla P_tg|^2\le P_t|\nabla g|^2
+\]
+holds for Lipschitz $g$ by synchronous reflection. Indeed the endpoint difference is bounded by the initial displacement, and the terminal point has a density, so that $g$ is differentiable there almost surely. Apply the upper differential bound along any sequence of displacements, use the Lipschitz constant for domination, and apply Jensen. This gives the curvature inequality required for the logarithm of the density.
+
+\begin{proof}[Proof of Corollary~\ref{co:window}]
+Salez's bound for a fixed start with mixing time $\tau$ is
+\[
+ \tau(a)-\tau(1-a)\le
+ \frac{3C_P}{a^3}+3\sqrt{C_P\tau(1-a)/a^3}.
+\]
+The right side increases with $\tau(1-a)$, so the same estimate applies to the worst times by taking the supremum after moving $\tau(1-a)$ to the right. Insert $C_P=O(\log k/k^2)$ and Theorem~\ref{th:main}.
+\end{proof}
+
+In particular, the existence of a transition in a vanishing relative time interval also follows from the general criterion and the early lower bound alone. Determining the leading constant in the location required the upper comparison.
+
+
+\flathead{A sharper window with a stronger spectral input.}
+If one uses the dimension-free isotropic Poincar\'e bound of Bizeul, Klartag and Lehec \cite[Theorem 1.1 and (3)]{bkl}, the covariance calculation of Lemma~\ref{lem:gap} gives $C_P=O(k^{-2})$ on $\B$. The same window inequality then gives $O_a(k^{-3/2})$. The proof of the mixing location above uses only the logarithmic bound.

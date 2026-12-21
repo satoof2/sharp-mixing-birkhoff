@@ -1,0 +1,286 @@
+\chapter{The mixing problem}
+\section{A table that remembers its diagonal}
+
+Start with a permutation matrix. Give its entries Brownian noise subject to the row and column equations, and reflect normally whenever an entry reaches zero. How long does the table remember the permutation?
+
+There are two competing features. At time zero only $k$ of the $k^2$ cells contain any mass. At equilibrium each cell has mean $1/k$, and a typical table has no entry larger than a constant times $(\log k)/k$. At the initial matrix $k^2-k$ coordinate inequalities are active. Even the description of a small move from this point involves many constraints.
+
+The object throughout is the Birkhoff polytope
+\[
+ \B=\{x\in\R^{k\times k}:x\one=x^\top\one=\one,\ x\ge0\},
+ \qquad k\ge2.
+\]
+The measure $\mu$ is relative volume divided by total relative volume. We write $I$ for the identity matrix, $\J$ for the matrix of ones and $U=\J/k$ for the barycenter.
+
+\fig{\begin{tikzpicture}[scale=.47]
+\foreach \b in {0,1,2}{
+\begin{scope}[xshift=\b*8cm]
+\foreach \i in {0,...,5}{\foreach \j in {0,...,5}{
+\pgfmathtruncatemacro{\r}{mod(\i-\j+6,6)}
+\pgfmathtruncatemacro{\a}{\b==0?(\r==0?100:0):(\b==1?(\r==0?60:8):(\r==0?28:(\r==1?23:(\r==2?17:(\r==3?14:(\r==4?11:7))))) )}
+\fill[sea!\a] (\i,-\j) rectangle ++(1,-1);}
+}
+\draw[step=1,white] (0,-6) grid (6,0);\draw[navy] (0,-6) rectangle (6,0);
+\end{scope}}
+\node at (3,-7){\small $I$};\node at (11,-7){\small $0.52I+0.48U$};
+\node at (19,-7){\small Circulant};
+\end{tikzpicture}}{Three points of $\mathcal B_6$. Darkness is proportional to cell mass. The middle and right panels are deterministic examples of ways to redistribute mass.}
+
+\section{The scale of the answer}
+
+Let $X$ have generator $\Delta$ in the affine hull, with normal reflection. A free coordinate in an orthonormal frame has variance $2t$ at time $t$. The space of admissible increments has dimension
+\[
+ d=(k-1)^2.
+\]
+For perspective, squared displacement in free space has mean $2dt$. An equilibrium table is at squared distance about $k$ from $I$. Equating these two quantities gives the time $k/(2d)$, asymptotic to $1/(2k)$.
+
+The calculation suggests a lower bound. Reflection can suppress outward motion, and a radial estimate makes the lower bound precise. The question for the upper bound is why the many constraints should permit mixing on exactly the same time scale. A trajectory can travel far and still have substantial information about its starting point.
+
+Our answer uses the constraints twice. A large entry consumes much of the mass available in its row and column. The other entries then force repeated reflection, which reduces the large entry. A separate estimate controls how much reflection is common to all the rows. Together these estimates give a deterministic upper envelope for two random statistics.
+
+\section{Distance to equilibrium}
+
+Let $P_t$ be the transition semigroup of $X$. For probability measures $\nu,\gamma$ we use
+\[
+ \|\nu-\gamma\|_{\tv}=\sup_A|\nu(A)-\gamma(A)|.
+\]
+For densities with respect to the same measure this equals half the integral of the absolute difference. Define
+\[
+ F_k(x,t)=\|P_t(x,\cdot)-\mu\|_{\tv},\qquad
+ D_k(t)=\sup_{x\in\B} F_k(x,t).
+\]
+At time zero both distances equal one. The mixing times are
+\begin{align*}
+ \tau_k(x,\alpha)&=\inf\{t:F_k(x,t)\le\alpha\},\\
+ \tau_k^*(\alpha)&=\inf\{t:D_k(t)\le\alpha\}.
+\end{align*}
+The notation $\tau_k^I$ refers to $x=I$. Symmetry gives this same mixing time at any permutation matrix. All these quantities concern a specified initial point or a supremum over points. There is no averaging over the starting table.
+
+\flathead{Thresholds.}
+The value $1/4$ is a convenient example. The distinction between $1/4$ and, say, $10^{-3}$ matters at fixed dimension. Our asymptotic results apply to each of them with the same leading constant. The threshold is held fixed throughout the limit.
+
+\section{Two applications of the continuous answer}
+
+A table of counts has an additional scale. If all margins equal $n$, each cell lies between zero and $n$. Dividing by $n$ places the count table in $\B$. A unit move then has size of order $1/n$. At fixed $k$ this suggests observing $n^2$ steps.
+
+There is a second conversion. Each move uses only two rows and two columns. Its variance in a specified tangent direction decreases as $k$ grows. This converts the decreasing continuous time $1/(2k)$ into a growing number of discrete steps of order $kn^2$.
+
+\fig{\begin{tikzpicture}[>=stealth]
+\node[draw=sea,fill=sea!6,minimum width=3.5cm,minimum height=1cm](a) at (0,0){Integer tables};
+\node[draw=sea,fill=sea!6,minimum width=3.5cm,minimum height=1cm](b) at (6,0){Heat flow on $\B$};
+\node[draw=rust,fill=rust!5,minimum width=3.5cm,minimum height=1cm](c) at (6,-2){Time $1/(2k)$};
+\node[draw=rust,fill=rust!5,minimum width=3.5cm,minimum height=1cm](d) at (0,-2){Steps $\sim kn^2/2$};
+\draw[->] (a)--node[above]{\small $n\to\infty$}(b);
+\draw[->] (b)--node[right]{\small $k\to\infty$}(c);
+\draw[->] (c)--node[above]{\small convert}(d);
+\end{tikzpicture}}{Order of operations in the discrete application. The last panel represents an iterated limit.}
+
+A second application concerns the width of the transition from a large distance to a small distance. A general inequality of Salez bounds the width in terms of the relaxation time and the mixing time. The sharp location obtained here supplies a numerical time scale for that inequality.
+
+\chapter{Geometry and normalization}
+\section{The affine hull}
+
+The Frobenius inner product is
+\[
+ \langle x,y\rangle=\sum_{i,j}x_{ij}y_{ij}.
+\]
+We use $|x|$ for its norm. The tangent space is
+\[
+ V=\{v:v\one=v^\top\one=0\}.
+\]
+The upper left $(k-1)\times(k-1)$ block is a complete set of linear coordinates on $V$. The remaining row and column are determined by the equations. These coordinates are convenient for counting integral points. The Euclidean metric on that block alone would give a different diffusion.
+
+With $P=I-\J/k$, the orthogonal projection onto $V$ is $\Pi v=PvP$. Its entrywise action is
+\[
+ (\Pi v)_{ij}=v_{ij}-v_{i\cdot}-v_{\cdot j}+v_{\cdot\cdot},
+\]
+where dots denote averages. The correction to one entry depends on noise in every cell. The same projection will appear in the boundary force.
+
+\section{Faces and vertices}
+
+A coordinate face is specified by $x_{ij}=0$. The inward normal in the affine hull is proportional to $\Pi e_{ij}$, where $e_{ij}$ is the matrix unit. In particular an inward push at $(i,j)$ subtracts mass elsewhere in its row and column. A unit coefficient of $\Pi e_{ij}$ adds $1/k^2$ at each cell in the complementary submatrix. For $k=2$ all four changes have equal absolute value.
+
+\fig{\begin{tikzpicture}[scale=.82]
+\foreach \i in {0,...,3}{\foreach \j in {0,...,3}{
+\pgfmathtruncatemacro{\b}{(4*(\i==1)-1)*(4*(\j==1)-1)}
+\ifnum\b<0 \fill[rust!22] (\i,-\j) rectangle ++(1,-1);
+\else \fill[sea!18] (\i,-\j) rectangle ++(1,-1);\fi
+\node at (\i+.5,-\j-.5){$\b$};}}
+\draw[white,thick] (0,-4) grid (4,0);
+\node[align=left,anchor=west] at (4.6,-2){\small $16\,\Pi e_{22}$\\[5pt]\small $k=4$\\[5pt]\small Row and column sums $0$};
+\end{tikzpicture}}{A projected push at a single face. The coefficients shared by a row and a column are responsible for the negative drift of a large positive cell.}
+
+By the Birkhoff theorem the vertices are exactly the permutation matrices. Every row is a probability vector, so $|x|^2$ ranges from $1$ to $k$. At a vertex, the decay of a single entry is informative about a whole class of entries. For a general initial point, large entries can coexist with rows that are nearly uniform.
+
+\section{A family with two types of rows}
+
+Choose an integer $r$ with $1\le r<k$ and form
+\[
+ x_r=\begin{pmatrix}
+ I_r&0\\0&\J_{k-r}/(k-r)
+ \end{pmatrix}.
+\]
+Here $\J_j$ denotes a square matrix of ones of order $j$. This example has largest entry one and squared norm $r+1$. The fraction of completely concentrated rows may converge to any number in $[0,1]$.
+
+\tab{\begin{tabular}{lcc}
+\toprule
+Initial point&Largest entry&Squared norm\\\midrule
+Barycenter&$1/k$&1\\
+One concentrated row, $k\ge3$&1&2\\
+Half concentrated, even $k\ge4$&1&$k/2+1$\\
+Permutation matrix&1&$k$\\\bottomrule
+\end{tabular}}{The two scalar observables carry different information about the initial table.}
+
+The case $r=1$ explains a difficulty with moment bounds. A bounded squared norm is compatible with an entry of size one. Equilibrium assigns small probability to this event. A proof of the precise mixing location must control the residual mass in exceptional rows even after the squared norm has decreased substantially.
+
+\section{Three clocks}
+
+We also use the dilated table
+\[
+ Y(v)=kX(v/k^2).
+\]
+Its margins are $k$, its typical equilibrium entry has size one, and its generator is again $\Delta$. Write $\widehat\mu$ for its invariant law and $\widehat P_v$ for its semigroup. A dimensionless time $s$ is defined by $v=ks$.
+
+\tab{\begin{tabular}{lll}
+\toprule
+Process&Time at parameter $s$&Margins\\\midrule
+$X$&$s/k$&1\\
+$Y$&$ks$&$k$\\
+Unit walk, diffusion scale&$n^2ds/k$&$n$\\\bottomrule
+\end{tabular}}{The last line is a fixed-$k$ asymptotic correspondence. The number of steps is rounded down.}
+
+For example, at $s=1/2$ the same observation is $X(1/(2k))=Y(k/2)/k$. The corresponding walk time, before rounding, is
+\[
+ \frac{n^2d}{2k}=\frac{kn^2}{2}\left(1-\frac1k\right)^2.
+\]
+Here $d$ converts the diffusion speed and $n^2$ accounts for the mesh. The factor in parentheses matters when comparing clocks at fixed $k$.
+
+The use of $Y$ allows a fixed time interval to sample Brownian fluctuations of order one. The total time available before mixing is of order $k$ in these units. This separation permits estimates on many short intervals followed by comparison at the longer scale.
+
+\flathead{Generator convention.}
+Some authors give Brownian motion generator $\Delta/2$. Every continuous mixing time quoted here doubles under that convention. Scaling all margins from one to $a$ multiplies times by $a^2$ for a fixed generator. In particular, a nonnegative matrix with equal margins and total mass one belongs to $k^{-1}\B$.
+
+\chapter{Mixing times and cutoff}
+\section{The main theorem}
+
+\begin{theorem}[Location of mixing]\label{th:main}
+For each fixed $0<\alpha<1$,
+\[
+ \lim_{k\to\infty} k\tau_k^I(\alpha)
+ =\lim_{k\to\infty} k\tau_k^*(\alpha)=\frac12 .
+\]
+More precisely, for fixed $c>0$ with $c\ne1/2$,
+\[
+ \lim_{k\to\infty} F_k(I,c/k)
+ =\lim_{k\to\infty} D_k(c/k)
+ =\begin{cases}1&c<1/2,\\0&c>1/2.\end{cases}
+\]
+\end{theorem}
+\citeproof{ch:finish}
+
+The assertion for the supremum allows the initial table to depend on the dimension and the observation time. The vertex conclusion specifies an explicit sequence attaining the leading time. The theorem leaves open which point maximizes the distance in any given dimension.
+
+\fig{\begin{tikzpicture}[xscale=8,yscale=2.8]
+\draw[->] (0,0)--(1.12,0) node[right]{$c$};
+\draw[->] (0,0)--(0,1.22) node[above]{TV};
+\draw[sea,very thick] (0,1)--(.5,1);\draw[sea,very thick](.5,0)--(1,0);
+\draw[rust,dashed] (.5,0)--(.5,1);
+\foreach \y in {0,1}{\draw[sea,fill=white,thick] (.5,\y) circle[x radius=.009,y radius=.026];}
+\node[left] at (0,1){1};\node[below] at (.5,0){$1/2$};
+\node[below] at (1,0){1};
+\end{tikzpicture}}{Limiting distance at heat time $c/k$. The open circles leave the value at $c=1/2$ unspecified.}
+
+\section{The meaning of cutoff}
+
+For a decreasing distance curve, cutoff means that the times to reach any two fixed levels in $(0,1)$ become asymptotically equal. In the present case there are two such curves, one for a specified start and one for the worst start. In both cases the location is explicit.
+
+\begin{corollary}\label{co:ratio}
+For $0<a<b<1$ the ratio of the times to reach $a$ and $b$ tends to one, both from $I$ and in the worst case. At any fixed level the ratio of the worst time to the time from $I$ also tends to one.
+\end{corollary}
+\citeproof{ch:finish}
+
+The latter ratio is useful in simulation. A large collection of initial points is unnecessary to see the leading obstruction. A single permutation supplies a sharp lower bound. Upper bounds still require information uniform in the initial point.
+
+\section{Width of the transition}
+
+For $0<a<1/2$ define
+\[
+ w_k^*(a)=\tau_k^*(a)-\tau_k^*(1-a).
+\]
+Use the same convention for $w_k^I(a)$. A general window inequality due to Salez \cite{salez} yields the following estimate.
+
+\begin{corollary}\label{co:window}
+For every fixed $0<a<1/2$,
+\[
+ \max\{w_k^*(a),w_k^I(a)\}
+ =O_a\left(\frac{\sqrt{\log k}}{k^{3/2}}\right).
+\]
+\end{corollary}
+\citeproof{ch:finish}
+
+The stronger spectral input discussed at the end of Chapter~\ref{ch:finish} improves this upper bound to $O_a(k^{-3/2})$. Either estimate controls a difference of quantiles. The distance between a given quantile and $1/(2k)$ may also involve a common shift. The window bound alone does not give a rate in Theorem~\ref{th:main}.
+
+\section{The two sides of the threshold}
+
+Below the threshold we use only a radial statistic. At $c/k$ the reflected path from $I$ is still highly likely to be in a ball about $I$ whose equilibrium mass vanishes. The argument applies to a range of convex bodies with a distant starting point.
+
+Above the threshold we need more geometry. The following intermediate statement records the disappearance of very large entries exactly at the boundary between the two regimes.
+
+\begin{proposition}\label{prop:vanish}
+For each $\eta>0$,
+\[
+ \sup_{x\in\B}\PP_x\left\{
+ \max_{ij}X_{ij}(1/(2k))>\eta\right\}\longrightarrow0.
+\]
+\end{proposition}
+\citeproof{ch:compare}
+
+This assertion concerns an unscaled coordinate on $\B$. The equilibrium maximum is much smaller than a fixed $\eta$. An additional argument is required to bring the maximum down to the equilibrium order and to control the joint law of all entries.
+
+\chapter{Earlier bounds and the role of geometry}
+\section{What a diameter bound sees}
+
+Normal reflection in a bounded convex set is a classical example of a Markov process with a geometric constraint. Tanaka \cite{tanaka} constructs the reflected equation in a convex region. Bass and Hsu \cite{bass} relate reflection and the semimartingale structure of Brownian motion in Lipschitz domains. These results allow a pathwise analysis of a process whose analytic description is the Neumann heat equation.
+
+Loper \cite{loper} bounds the distance to stationarity on a convex set in terms of a one-dimensional exit probability at the diameter scale. For $\B$ the squared diameter is $2k$. The two extreme matrices can have disjoint supports. A bound on this scale grows with $k$, whereas the time in Theorem~\ref{th:main} decreases.
+
+The diameter treats even the longest directions as if they were equally accessible throughout the body. A neighborhood of a permutation matrix has little equilibrium mass. Quantifying how long it takes to leave that neighborhood is central to the problem.
+
+\section{Spectral and entropic information}
+
+For a uniform point on $\B$, row and column symmetries force the covariance on $V$ to be a scalar. It is bounded above by $1/d$ times the identity. Klartag's logarithmic isoperimetric bound \cite{klartag} then controls the Poincar\'e constant. We use the convention
+\[
+ \V_\mu f\le C_P\int|\nabla f|^2\dd\mu.
+\]
+On $\B$ this gives $C_P=O(\log k/k^2)$. Thus the relaxation time is much shorter than the worst mixing time. A point initial condition at a corner can cost far more than relaxing a small perturbation of equilibrium.
+
+Li's dimension-free Harnack inequality \cite{li} supplies a way to start from a point. Combining this inequality with spectral decay yields a bound involving the diameter and $C_P$. Its size on $\B$ is summarized below. The estimates are presented as consequences of the indicated tools.
+
+\tab{\begin{tabular}{ll}
+\toprule
+Input&Upper scale for $\tau_k^*(1/4)$\\\midrule
+Diameter squared&$O(k)$\\
+Harnack and logarithmic gap bound&$O(\sqrt{\log k/k})$\\
+Reflection estimates and smoothing&$(1+o(1))/(2k)$\\\bottomrule
+\end{tabular}}{The first two bounds use geometric quantities available for many convex bodies. The final estimate uses both families of margin equations.}
+
+\section{Existence and location}
+
+Salez \cite{salez} establishes a product criterion for cutoff of non-negatively curved diffusions. In our setting the ratio of a mixing time to the relaxation time diverges already by the vertex lower bound and the covariance estimate. This provides a route to the existence of cutoff before the location is determined.
+
+The remaining problem is quantitative. Even a bound of the form $C/k$ with a large unspecified constant would leave room for many possible locations. The argument below determines the constant by coupling an estimate on a single exceptional row with an estimate on the entire table.
+
+\section{A comparison with independent exponentials}
+
+Chatterjee, Diaconis and Sly \cite[Lemma 2.1]{cds} condition an exponential array on a positive-probability event and use its rescaled upper left block to generate the uniform table. In Chapter~\ref{ch:transport} we instead compute a projection density by integrating over an orthogonal slice. This avoids conditioning on the null event of exact margins. On the scale with margins $k$, a mean-one exponential is a natural reference variable. Independent exponentials have no exact row or column constraints.
+
+Here the product law is a tool for comparing two distributions on the same constrained set. Both have already evolved, or are at equilibrium. We show that a small relative entropy per coordinate and a bound on the largest coordinate give a small mean squared transportation cost per coordinate. A second application of the heat flow turns this cost into a useful entropy bound.
+
+No claim of total variation approximation by a product law on the full matrix is possible. The uniform measure on the polytope is supported on a lower dimensional set. The proof keeps transportation in the ambient metric separate from the final total variation comparison within the polytope.
+
+\section{Where the sharp estimate enters}
+
+The arguments based on curvature and isoperimetry enter after the largest entries are controlled. Sharpness comes from a one-dimensional Brownian maximum with a linear penalty, averaged over the entries of a row. The choice of the maximizing time depends on the same noise that drives reflection. The dependence matters most for the start with one exceptional row in Chapter~2.
+
+The method of proof consequently distinguishes two averages. For an average over the entire table a uniform concentration argument suffices. For an individual row we construct a second reflected path in which only its noise on a short interval has been replaced. This permits a conditional estimate without a uniformity cost exponential in the number of columns.
+
