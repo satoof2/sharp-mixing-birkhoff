@@ -1,5 +1,7 @@
 module
-import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
+import BirkhoffMix.Delmotte.Handoff
+public import Mathlib.Analysis.Calculus.BumpFunction.Convolution
+public import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
 public import BirkhoffMix.Weak
 public import BirkhoffMix.HeatAPI
@@ -1919,3 +1921,368 @@ theorem BirkhoffMix.Unique.Resolution.uniform_of_sameGraph {k : ℕ} (hk : 2 ≤
     (hc : BirkhoffMix.UniformFiniteGaussianAndPHI k) (hs : sameGraph k)
     {a b : ℝ} (ha : 0 < a) : BirkhoffMix.UniformKernelLimit k (heatDensity hk) a b :=
   uniform_of_graph hk hc hs (Integrated.Mollify.sobolevDensity hk) ha
+
+namespace BirkhoffMix.Unique.Resolution.Graph
+open MeasureTheory Filter Set Energy WalkWeak ContinuousLinearMap
+open scoped RealInnerProductSpace Topology ContDiff Convolution
+variable {k : ℕ} {f : V k → ℝ} {g : V k → V k} {a : ℝ}
+local notation "D" => relativeBody k 1
+
+/-- Both cores give the same directional derivatives on the relative interior. -/
+def Lines (f : V k → ℝ) (g : V k → V k) :=
+  ∀ x ∈ interior (relativeBody k 1), ∀ r : Rectangle k,
+    HasDerivAt (fun s : ℝ => f (x + s • direction r)) ⟪g x,direction r⟫ 0
+
+lemma lines_smooth (h : SmoothGradient f g) : Lines f g := by
+  intro x _ r
+  have e := (hasDerivAt_const (0:ℝ) x).add ((hasDerivAt_id' (0:ℝ)).smul_const (direction r))
+  simpa only [Pi.add_apply,zero_add,one_smul,zero_smul,add_zero, Function.comp_def,innerSL_apply_apply] using
+    (h.2 _).comp_hasDerivAt 0 e
+
+lemma lines_static {φ : E k → ℝ} {G : E k → V k} (hg : Continuous G)
+    {C : ℝ} (_hc : 0 ≤ C) (h : TaylorBound 1 C (fun _ => φ) (fun _ => G)) :
+    Lines (φ ∘ translate 1) (G ∘ translate 1) := by
+  intro x hx r
+  let v := direction r
+  let y (s : ℝ) := translate 1 (x + s • v)
+  let m (s : ℝ) := ⟪G (y s),v⟫
+  have cy : Continuous y := continuous_translate.comp (continuous_const.add (continuous_id.smul continuous_const))
+  have cm : Continuous m := (hg.comp cy).inner continuous_const
+  have h0 : y 0 = translate 1 x := by simp [y]
+  have hev : ∀ᶠ s : ℝ in 𝓝 0, y s ∈ Body k 1 := by
+    have h0' : x + (0:ℝ) • v ∈ interior D := by simpa using hx
+    exact (show Continuous (fun s : ℝ => x+s • v) by fun_prop).continuousAt
+      (mem_interior_iff_mem_nhds.mp h0')
+  have hb : Tendsto (fun s : ℝ => C*|s| + |m s - m 0|) (𝓝 0) (𝓝 0) := by
+    simpa using ((continuous_const.mul continuous_id.abs).add
+      (cm.sub continuous_const).abs).tendsto (0:ℝ) (f := fun s => C*|s| + |m s - m 0|)
+  rw [hasDerivAt_iff_tendsto]
+  apply squeeze_zero' (Eventually.of_forall fun s => by positivity) _ hb
+  filter_upwards [hev] with s hs
+  simp only [sub_zero,Real.norm_eq_abs,smul_eq_mul,Function.comp_apply]
+  change |s|⁻¹ * |φ (y s) - φ (y 0) - s * ⟪G (translate 1 x),v⟫| ≤ _
+  rw [← h0]
+  rcases eq_or_ne s 0 with e|e
+  · subst s; simp
+  rw [inv_mul_le_iff₀ (abs_pos.mpr e),mul_add,← mul_assoc,mul_comm |s| C,mul_assoc,← sq,sq_abs]
+  rcases lt_or_gt_of_ne e with hneg|hpos
+  · have hy : y s + (-s) • v.val = y 0 := by
+      simp [y,translate,add_assoc]
+    have he := h 0 (by simp) (y s) hs r (-s) (by linarith)
+      (by rw [show direction r = v from rfl,hy,h0]; exact (show x ∈ D from interior_subset hx))
+    change |φ (y s + (-s) • v.val) - φ (y s) - -s*m s| ≤ _ at he
+    rw [hy,neg_sq] at he
+    have hmul := abs_le.mp (le_of_eq (abs_mul s (m s - m 0)))
+    change |φ (y s) - φ (y 0) - s * m 0| ≤ _
+    rw [abs_le]
+    constructor <;> linarith [abs_le.mp he]
+  · have hy : y 0 + s • v.val = y s := by simp [y,translate,add_assoc]
+    have he := h 0 (by simp) (y 0) (by rw [h0]; exact (show x ∈ D from interior_subset hx)) r s hpos
+      (by rw [show direction r = v from rfl,hy]; exact hs)
+    rw [show direction r = v from rfl,hy] at he
+    exact he.trans (le_add_of_nonneg_right (by positivity))
+
+
+lemma contract_mem (ha : 0 < a) (ha' : a ≤ 1) {x y : V k} (hx : x ∈ D)
+    (hy : ‖y‖ < a * (1 / k)) : (1-a) • x + y ∈ interior D := by
+  have h : a⁻¹ • y ∈ Metric.ball (0 : V k) (1 / k) := by
+    rw [Metric.mem_ball,dist_zero_right,norm_smul,Real.norm_eq_abs,abs_inv,abs_of_pos ha,
+      inv_mul_lt_iff₀ ha]
+    exact hy
+  have hi := (convex_relativeBody k 1).combo_self_interior_mem_interior hx
+    (interior_maximal (ball_subset_relativeBody k 1) Metric.isOpen_ball h)
+    (sub_nonneg.mpr ha') ha (sub_add_cancel _ _)
+  rwa [smul_inv_smul₀ ha.ne'] at hi
+
+variable {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
+
+def conv (p : ContDiffBump (0 : V k)) (h : V k → F) :=
+  (p.normed volume ⋆[lsmul ℝ ℝ,volume] h : V k → F)
+
+lemma conv_smooth (p : ContDiffBump (0 : V k)) {h : V k → F} (hc : Continuous h) :
+    ContDiff ℝ 2 (conv p h) :=
+  p.hasCompactSupport_normed.contDiff_convolution_left _ (p.contDiff_normed (n := 2))
+    hc.locallyIntegrable
+
+lemma conv_int (p : ContDiffBump (0 : V k)) {h : V k → F} (hc : Continuous h) (x : V k) :
+    Integrable (fun y => p.normed volume y • h (x-y)) := by
+  exact (p.continuous_normed.smul (hc.comp (continuous_const.sub continuous_id))).integrable_of_hasCompactSupport
+    p.hasCompactSupport_normed.smul_right
+
+lemma lines_shift (hd : Lines f g) (x : V k) (v : Rectangle k) (s : ℝ)
+    (hs : x + s • direction v ∈ interior D) :
+    HasDerivAt (fun t : ℝ => f (x+t • direction v)) ⟪g (x+s • direction v),direction v⟫ s := by
+  have h := hd _ hs v
+  have d := (hasDerivAt_id' s).sub_const s
+  have h' := (show HasDerivAt (fun t : ℝ => f (x+s • direction v + t • direction v))
+    ⟪g (x+s • direction v),direction v⟫ (s-s) by rwa [sub_self]).comp (h := fun t => t-s) s d
+  simp only [Function.comp_def,mul_one] at h'
+  have eq (t : ℝ) : x+s • direction v + (t-s) • direction v = x+t • direction v := by module
+  simpa only [eq] using h'
+
+set_option backward.isDefEq.respectTransparency false
+set_option maxHeartbeats 450000 in
+/-- The contracted centre keeps every nonzero integrand in the interior,
+so the derivative can be passed through the convolution. -/
+lemma conv_deriv (hf : Continuous f) (hg : Continuous g) (hd : Lines f g)
+    (ha : 0 < a) (ha' : a ≤ 1) (p : ContDiffBump (0 : V k)) (hp : p.rOut < a*(1/k))
+    {x : V k} (hx : x ∈ D) (r : Rectangle k) :
+    fderiv ℝ (conv p f) ((1-a) • x) (direction r) = ⟪conv p g ((1-a) • x),direction r⟫ := by
+  let z := (1-a) • x
+  let v := direction r
+  let b := p.normed volume
+  let I := {s : ℝ | ‖s • v‖ + p.rOut < a*(1/k)}
+  have hi : I ∈ 𝓝 (0:ℝ) := (show Continuous (fun s : ℝ => ‖s • v‖ + p.rOut) by fun_prop).continuousAt
+    (gt_mem_nhds (by simpa using hp : ‖(0:ℝ) • v‖ + p.rOut < a*(1/k)))
+  let F₀ (s : ℝ) (y : V k) := b y * f (z + s • v - y)
+  let F₁ (s : ℝ) (y : V k) := b y * ⟪g (z + s • v - y),v⟫
+  have hy (y : V k) (h : b y ≠ 0) (s : ℝ) (hs : s ∈ I) :
+      z + s • v - y ∈ interior D := by
+    have h' : y ∈ Function.support b := h
+    unfold b at h'
+    rw [p.support_normed_eq,Metric.mem_ball,dist_zero_right] at h'
+    rw [add_sub_assoc]
+    apply contract_mem ha ha' hx
+    exact (norm_sub_le _ _).trans_lt ((add_lt_add_right h' _).trans hs)
+  obtain ⟨M,hM⟩ := (compact_relativeBody k 1).exists_bound_of_continuousOn
+    (hg.inner (𝕜 := ℝ) (continuous_const (y := v))).continuousOn
+  have hdiff : HasDerivAt (fun s => ∫ y, F₀ s y) (∫ y, F₁ 0 y) 0 := by
+    refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume) (F := F₀) (F' := F₁)
+      hi (Eventually.of_forall fun s => (conv_int p hf (z + s • v)).aestronglyMeasurable)
+      (conv_int p hf (z+(0:ℝ) • v)) ?_ ?_ (p.integrable_normed.norm.mul_const M) ?_).2
+    · exact (p.continuous_normed.mul
+        ((hg.comp ((continuous_const (y := z+(0:ℝ) • v)).sub continuous_id)).inner (continuous_const (y := v)))).aestronglyMeasurable
+    · filter_upwards with y s hs
+      change ‖b y * ⟪g (z + s • v - y),v⟫‖ ≤ ‖b y‖ * M
+      by_cases h : b y = 0
+      · simp [h]
+      rw [norm_mul]
+      exact mul_le_mul_of_nonneg_left (hM _ (interior_subset (hy y h s hs))) (norm_nonneg _)
+    · filter_upwards with y s hs
+      by_cases h : b y = 0
+      · simp only [F₀,F₁,h,zero_mul]
+        exact hasDerivAt_const _ _
+      simp only [F₀,F₁,add_sub_right_comm z _ y]
+      apply HasDerivAt.const_mul
+      exact lines_shift hd (z-y) r s (by rw [← add_sub_right_comm]; exact hy y h s hs)
+  have e := (hasDerivAt_const (0:ℝ) z).add ((hasDerivAt_id' (0:ℝ)).smul_const v)
+  have he : HasDerivAt (fun s : ℝ => conv p f (z+s • v)) (fderiv ℝ (conv p f) z v) 0 := by
+    simpa only [Pi.add_apply,zero_add,one_smul,zero_smul,add_zero,Function.comp_def] using
+      ((conv_smooth p hf).differentiable (by norm_num) _).hasFDerivAt.comp_hasDerivAt 0 e
+  change HasDerivAt (fun s => conv p f (z+s • v)) _ _ at hdiff
+  refine (he.unique hdiff).trans ?_
+  change _ = ⟪∫ y, b y • g (z-y),v⟫
+  rw [real_inner_comm,← integral_inner (conv_int p hg z)]
+  simp only [F₁,b,zero_smul,add_zero,real_inner_smul_right,real_inner_comm v]
+
+def grad (f : V k → ℝ) (x : V k) :=
+  (InnerProductSpace.toDual ℝ (V k)).symm (fderiv ℝ f x)
+
+lemma grad_pair (x v : V k) : ⟪grad f x,v⟫ = fderiv ℝ f x v :=
+  InnerProductSpace.toDual_symm_apply
+
+lemma smooth_pair (hf : ContDiff ℝ 2 f) : SmoothGradient f (grad f) := by
+  refine ⟨(InnerProductSpace.toDual ℝ (V k)).symm.continuous.comp
+    (hf.continuous_fderiv (by norm_num)),fun x => ?_⟩
+  have e : innerSL ℝ (grad f x) = fderiv ℝ f x := by ext v; exact grad_pair _ _
+  rw [e]
+  exact (hf.differentiable (by norm_num) x).hasFDerivAt
+
+lemma dir_ext (hk : 2 ≤ k) {u v : V k} (h : ∀ r : Rectangle k,
+    ⟪u,direction r⟫ = ⟪v,direction r⟫) : u = v := by
+  have e := frame hk u
+  simp_rw [h] at e
+  rw [frame hk] at e
+  have hn : (d k : ℝ) ≠ 0 := by
+    exact_mod_cast (show d k ≠ 0 by unfold d; exact pow_ne_zero _ (by omega))
+  have h' := congrArg (fun x : V k => (d k : ℝ) • x) e.symm
+  simpa only [smul_inv_smul₀ hn] using h'
+
+lemma center_move (x : E k) (v : V k) (r : ℝ) :
+    centered (x + r • v.val) = centered x + r • v := by
+  apply Subtype.ext
+  change «Π» k (x + r • v.val - center k 1) = «Π» k (x - center k 1) + r • v.val
+  rw [add_sub_right_comm,map_add,map_smul,show «Π» k v.val = v.val from Submodule.starProjection_eq_self_iff.mpr v.property]
+
+lemma compact_taylor (hf : ContDiff ℝ 2 f) :
+    ∃ L ≥ 0, ∀ x ∈ D, ∀ h : V k, x+h ∈ D →
+      |f (x+h) - f x - fderiv ℝ f x h| ≤ L * ‖h‖^2 := by
+  have hd := Integrated.Mollify.Bump.diff_two hf
+  obtain ⟨L,hL⟩ := (compact_relativeBody k 1).exists_bound_of_continuousOn
+    (hd.continuous_fderiv one_ne_zero).continuousOn
+  let M := max L 0
+  have hm : 0 ≤ M := le_max_right _ _
+  refine ⟨M,hm,fun x hx h hh => ?_⟩
+  have he (y) (hy : y ∈ D ∩ Metric.closedBall x ‖h‖) :
+      ‖fderiv ℝ f y - fderiv ℝ f x‖ ≤ M * ‖h‖ :=
+    ((convex_relativeBody k 1).norm_image_sub_le_of_norm_fderiv_le
+      (fun z _ => hd.differentiable one_ne_zero z)
+      (fun z hz => (hL z hz).trans (le_max_left L 0)) hx hy.1).trans
+        (mul_le_mul_of_nonneg_left (by simpa [Metric.mem_closedBall,dist_eq_norm] using hy.2) hm)
+  have h1 := ((convex_relativeBody k 1).inter (convex_closedBall x ‖h‖)).norm_image_sub_le_of_norm_fderiv_le'
+    (fun z _ => hf.differentiable (by norm_num) z) he
+    ⟨hx,Metric.mem_closedBall_self (norm_nonneg _)⟩
+    (show x+h ∈ _ from ⟨hh,by simp [Metric.mem_closedBall,dist_eq_norm]⟩)
+  rw [add_sub_cancel_left,Real.norm_eq_abs,mul_assoc,← sq] at h1
+  exact h1
+
+lemma smooth_static (hf : ContDiff ℝ 2 f) :
+    ∃ C ≥ 0, TaylorBound 1 C (fun _ => f ∘ centered) (fun _ => grad f ∘ centered) := by
+  obtain ⟨L,hL,hl⟩ := compact_taylor hf
+  let M := ∑ r : Rectangle k, ‖direction r‖^2
+  have hm : 0 ≤ M := Finset.sum_nonneg fun _ _ => sq_nonneg _
+  refine ⟨L*M,by positivity,?_⟩
+  intro t _ x hx r s _ hy
+  have h := hl _ (centered_mem hx) (s • direction r) (by rw [← center_move]; exact centered_mem hy)
+  simp only [Function.comp_apply,center_move,grad_pair]
+  rw [map_smul,smul_eq_mul,norm_smul,mul_pow,Real.norm_eq_abs,sq_abs,mul_comm (s^2),← mul_assoc] at h
+  exact h.trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left
+    (Finset.single_le_sum (f := fun r => ‖direction r‖^2)
+      (fun _ _ => sq_nonneg _) (Finset.mem_univ r)) hL) (sq_nonneg _))
+
+def shrink (n : ℕ) : ℝ := 1/(n+1:ℝ)
+lemma shrink_pos (n : ℕ) : 0 < shrink n := by unfold shrink; positivity
+lemma shrink_le (n : ℕ) : shrink n ≤ 1 :=
+  (div_le_iff₀ (by positivity : 0 < (n:ℝ)+1)).mpr (by simp)
+
+def bump (hk : 2 ≤ k) (n : ℕ) : ContDiffBump (0 : V k) :=
+  let b := shrink n * (1/(k:ℝ))
+  have h : 0 < b := mul_pos (shrink_pos n) (by positivity)
+  ⟨b/2/2,b/2,half_pos (half_pos h),half_lt_self (half_pos h)⟩
+
+lemma bump_size (hk : 2 ≤ k) (n : ℕ) : (bump hk n).rOut < shrink n * (1/(k:ℝ)) :=
+  half_lt_self (mul_pos (shrink_pos n) (by positivity))
+
+def approx (hk : 2 ≤ k) (h : V k → F) (n : ℕ) (x : V k) :=
+  conv (bump hk n) h ((1-shrink n) • x)
+
+lemma approx_smooth (hk : 2 ≤ k) {h : V k → F} (hc : Continuous h) (n : ℕ) :
+    ContDiff ℝ 2 (approx hk h n) :=
+  (conv_smooth _ hc).comp ((contDiff_const (c := (1-shrink n : ℝ))).smul contDiff_id)
+
+lemma approx_grad (hk : 2 ≤ k) (hf : Continuous f) (hg : Continuous g) (hd : Lines f g)
+    (n : ℕ) {x : V k} (hx : x ∈ D) :
+    grad (approx hk f n) x = (1-shrink n) • approx hk g n x := by
+  let r := 1-shrink n
+  let p := bump hk n
+  have e := ((conv_smooth p hf).differentiable (by norm_num) (r • x)).hasFDerivAt.comp x
+    ((hasFDerivAt_id (𝕜 := ℝ) x).const_smul r)
+  apply dir_ext hk
+  intro i
+  rw [grad_pair,real_inner_smul_left]
+  change fderiv ℝ (conv p f ∘ (fun z => r • z)) x _ = r * ⟪conv p g (r • x),_⟫
+  rw [e.fderiv]
+  change fderiv ℝ (conv p f) (r • x) (r • direction i) = _
+  rw [map_smul,smul_eq_mul,conv_deriv hf hg hd (shrink_pos n) (shrink_le n) p (bump_size hk n) hx]
+
+lemma approx_close [CompleteSpace F] (hk : 2 ≤ k) {h : V k → F} (hc : Continuous h)
+    {ε : ℝ} (he : 0 < ε) : ∀ᶠ n in atTop, ∀ x ∈ D, dist (approx hk h n x) (h x) ≤ ε := by
+  obtain ⟨δ,hδ,hd⟩ := Metric.uniformContinuousOn_iff.mp
+    ((compact_relativeBody k 1).uniformContinuousOn_of_continuous hc.continuousOn) (ε/2) (half_pos he)
+  obtain ⟨M,hM⟩ := (compact_relativeBody k 1).exists_bound_of_continuousOn continuous_id.continuousOn
+  have ht : Tendsto shrink atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+  have hl (c : ℝ) : ∀ᶠ n in atTop, shrink n * c < δ :=
+    (show Tendsto (fun n => shrink n * c) atTop (𝓝 0) by simpa using ht.mul_const c).eventually
+      (gt_mem_nhds hδ)
+  filter_upwards [hl M,hl (1/k)] with n hn hn'
+  intro x hx
+  let z := (1-shrink n) • x
+  have hball (y : V k) (hy : y ∈ Metric.ball z (bump hk n).rOut) : y ∈ D := by
+    rw [Metric.mem_ball,dist_eq_norm] at hy
+    have e := contract_mem (shrink_pos n) (shrink_le n) hx (hy.trans (bump_size hk n))
+    change z + (y-z) ∈ interior D at e
+    rw [show z+(y-z) = y by module] at e
+    exact interior_subset e
+  have hz := hball z (Metric.mem_ball_self (bump hk n).rOut_pos)
+  have h₁ : dist (approx hk h n x) (h z) ≤ ε/2 := by
+    apply ContDiffBump.dist_normed_convolution_le (φ := bump hk n) (μ := volume) hc.aestronglyMeasurable
+    intro y hy
+    exact (hd _ (hball _ hy) _ hz (lt_trans hy ((bump_size hk n).trans hn'))).le
+  have h₂ : dist z x < δ := by
+    rw [dist_eq_norm,show z-x = -shrink n • x by unfold z; module,
+      norm_smul,Real.norm_eq_abs,abs_neg,abs_of_pos (shrink_pos n)]
+    exact lt_of_le_of_lt (mul_le_mul_of_nonneg_left (hM x hx) (shrink_pos n).le) hn
+  exact (dist_triangle _ (h z) _).trans ((add_le_add h₁ (hd z hz x hx h₂).le).trans
+    (by linarith))
+
+lemma approx_lp [CompleteSpace F] (hk : 2 ≤ k) {h : V k → F} (hc : Continuous h)
+    {u : Lp F 2 (relativeUniform k 1)} {w : ℕ → Lp F 2 (relativeUniform k 1)}
+    (hu : ∀ᵐ x ∂relativeUniform k 1, u x = h x)
+    (hw : ∀ n, ∀ᵐ x ∂relativeUniform k 1, w n x = approx hk h n x) :
+    Tendsto w atTop (𝓝 u) := by
+  have := relativeUniform_prob (by omega : 0 < k) one_pos
+  apply Metric.tendsto_nhds.mpr
+  intro ε he
+  filter_upwards [approx_close hk hc (half_pos he)] with n hn
+  rw [dist_eq_norm]
+  apply lt_of_le_of_lt _ (half_lt_self he)
+  have hb : ∀ᵐ x ∂relativeUniform k 1, ‖(w n - u) x‖ ≤ ε/2 := by
+    filter_upwards [Lp.coeFn_sub (w n) u,hw n,hu,ae_relativeBody] with x hx hw' hu' hm
+    rw [hx,Pi.sub_apply,hw',hu',← dist_eq_norm]
+    exact hn _ hm
+  simpa [measureUnivNNReal] using Lp.norm_le_of_ae_bound (half_pos he).le hb
+
+set_option synthInstance.maxHeartbeats 100000 in
+set_option maxHeartbeats 600000 in
+lemma common (hk : 2 ≤ k) (hf : Continuous f) (hg : Continuous g) (hd : Lines f g)
+    {p : PairSpace k} (hp : ∀ᵐ x ∂relativeUniform k 1, p.fst x = f x)
+    (hp' : ∀ᵐ x ∂relativeUniform k 1, p.snd x = g x) :
+    p ∈ closure (staticCore k ∩ (smoothHeatGraph k 1 : Set (PairSpace k))) := by
+  have hk0 : 0 < k := by omega
+  let u (n : ℕ) := continuous_memLp_relativeUniform hk0 one_pos (approx_smooth hk hf n).continuous
+  let w (n : ℕ) := continuous_memLp_relativeUniform hk0 one_pos (approx_smooth hk hg n).continuous
+  let dG (n : ℕ) := grad (approx hk f n)
+  have hdG (n) : SmoothGradient (approx hk f n) (dG n) := smooth_pair (approx_smooth hk hf n)
+  let v (n : ℕ) := continuous_memLp_relativeUniform hk0 one_pos (hdG n).1
+  let P (n) := heatGraphPair (u n) (v n)
+  have e (n) : (v n).toLp _ = (1-shrink n) • (w n).toLp _ := by
+    apply Lp.ext
+    filter_upwards [(v n).coeFn_toLp,Lp.coeFn_smul (1-shrink n) ((w n).toLp _),
+      (w n).coeFn_toLp,ae_relativeBody] with x h1 h2 h3 hx
+    rw [h1,h2,Pi.smul_apply,h3]
+    exact approx_grad hk hf hg hd n hx
+  have h₁ := approx_lp hk hf (w := fun n => (u n).toLp _) hp (fun n => (u n).coeFn_toLp)
+  have h₂ := approx_lp hk hg (w := fun n => (w n).toLp _) hp' (fun n => (w n).coeFn_toLp)
+  have h₃ : Tendsto (fun n => (v n).toLp _) atTop (𝓝 p.snd) := by
+    simp_rw [e]
+    have hs : Tendsto shrink atTop (𝓝 0) := tendsto_one_div_add_atTop_nhds_zero_nat
+    simpa only [sub_zero,one_smul] using ((tendsto_const_nhds (x := (1:ℝ))).sub hs).smul h₂
+  have hP : Tendsto P atTop (𝓝 p) :=
+    ((WithLp.prod_continuous_toLp 2 (HeatL2 k 1) (Lp (V k) 2 (relativeUniform k 1))).tendsto
+      (p.fst,p.snd)).comp (h₁.prodMk_nhds h₃)
+  apply mem_closure_of_tendsto hP
+  refine Eventually.of_forall fun n => ⟨?_,_,_,u n,v n,hdG n,rfl⟩
+  refine ⟨approx hk f n ∘ centered,dG n ∘ centered,
+    (approx_smooth hk hf n).continuous.comp continuous_centered,
+    (hdG n).1.comp continuous_centered,smooth_static (approx_smooth hk hf n),?_,?_⟩
+  · simp only [Function.comp_apply,centered_translate]
+    exact (u n).coeFn_toLp
+  · simp only [Function.comp_apply,centered_translate]
+    exact (v n).coeFn_toLp
+
+/-- Approximation in the common core identifies the two closed graphs. -/
+theorem same_graph (hk : 2 ≤ k) : sameGraph k := by
+  change closure (staticCore k) = closure (smoothHeatGraph k 1 : Set (PairSpace k))
+  apply le_antisymm <;> apply closure_minimal _ isClosed_closure
+  · rintro p ⟨φ,G,hφ,hG,⟨C,hC,hb⟩,he,he'⟩
+    exact closure_mono inter_subset_right (common hk (hφ.comp continuous_translate)
+      (hG.comp continuous_translate) (lines_static hG hC hb) (p := p) he he')
+  · rintro p ⟨f,g,hf,hg,hs,rfl⟩
+    exact closure_mono inter_subset_left (common hk (continuous_iff_continuousAt.mpr fun x => (hs.2 x).continuousAt)
+      hs.1 (lines_smooth hs) (p := heatGraphPair hf hg) hf.coeFn_toLp hg.coeFn_toLp)
+
+theorem uniform_limit (hk : 2 ≤ k) (hc : UniformFiniteGaussianAndPHI k)
+    {a b : ℝ} (ha : 0 < a) : UniformKernelLimit k (heatDensity hk) a b :=
+  uniform_of_sameGraph hk hc (same_graph hk) ha
+
+end BirkhoffMix.Unique.Resolution.Graph
+
+namespace BirkhoffMix.Unique
+
+/-- Uniform convergence at all positive times on each bounded slab,
+including endpoints and starts on arbitrary faces. -/
+theorem uniformKernelLimit {k : ℕ} (hk : 2 ≤ k) (a b : ℝ) (ha : 0 < a) :
+    UniformKernelLimit k (heatDensity hk) a b :=
+  Resolution.Graph.uniform_limit hk (uniformFiniteGaussianAndPHI k hk) ha
+
+end BirkhoffMix.Unique

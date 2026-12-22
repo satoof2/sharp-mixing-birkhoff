@@ -1,5 +1,5 @@
 module
-public import BirkhoffMix.Delmotte.ContinuousBounds
+public import BirkhoffMix.Delmotte.OffDiagonal
 public import BirkhoffMix.Delmotte.BallSobolev
 public import BirkhoffMix.Delmotte.ContinuousProportions
 public import BirkhoffMix.Delmotte.MeanPowers
@@ -7,6 +7,7 @@ public import BirkhoffMix.Delmotte.DiscreteUpper
 public import BirkhoffMix.Delmotte.Chaining
 public import BirkhoffMix.Delmotte.NearLower
 public import BirkhoffMix.Delmotte.LocalChain
+public import BirkhoffMix.Delmotte.PathSupport
 
 public section
 namespace BirkhoffMix

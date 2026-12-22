@@ -23,7 +23,9 @@ theorem CylinderRatios.Valid.sourceValid {a : CylinderRatios} (ha : a.Valid) :
 through 5 and 6 outside the solution ball. With zero exterior values and
 initial data δ₄ at time zero, the value at 7 after three steps is zero.
 The lemma checks the time bands and the obstruction given these data.
-The graph construction and recurrence in this example are informal. -/
+WideExample.lean constructs the graph, verifies its geometry and uses the
+Dirichlet kernel to realize this recurrence. Its numbering is reversed,
+so 0, 4 and 7 here correspond to 10, 6 and 3 there. -/
 def CylinderRatios.wide : CylinderRatios := ⟨9/10, 1/100, 2/100, 15/100, 17/100⟩
 
 theorem CylinderRatios.wide_validity :

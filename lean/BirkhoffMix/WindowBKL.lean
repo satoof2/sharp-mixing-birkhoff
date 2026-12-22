@@ -3,13 +3,20 @@ public import BirkhoffMix.Window
 public import BirkhoffMix.Gap
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 import BirkhoffMix.Harnack
+import FunctionalInequalities.KLS.BKL.Poincare
 
 /-!
 # A sharper window under the dimension-free isotropic Poincaré inequality
 
-This separate supplement to Chapter 19 takes the Bizeul–Klartag–Lehec
-estimate as an explicit input. The scalar covariance estimate and the
-window inequality are shared with the standard proof.
+This separate supplement to Chapter 19 shares the covariance estimate
+and the window inequality with the standard proof. `windowBKL` takes the
+dimension-free isotropic Poincaré estimate explicitly. The final section
+derives it from Bizeul–Klartag–Lehec and proves `windowBKL_unconditional`
+for the maximum and `windowBKL_start_unconditional` for each start.
+
+The public interface is exercised in scripts/WindowChecks.lean.
+The all-module audit additionally uses legacy imports to see private proof
+dependencies. The local Compat modules disambiguate the Doob inequalities.
 -/
 
 @[expose] public section
@@ -347,27 +354,17 @@ theorem windowBKL (hB : DimensionFreeIsotropicPI) :
 
 end Window
 
-end BirkhoffMix
+section BKL
 
-/-!
-## Optional verification against the formalized BKL theorem
+open FunctionalInequalities FunctionalInequalities.KLS
 
-The following is a separate Lean test, run with `lake env lean --stdin` after
-`import BirkhoffMix.WindowBKL` and `import KlsLean`. The independent build of
-this module needs only the explicit inequality above.
-
-The literature constant in KlsLean is an infimum. Taking the common bound
-`C + 1` allows an admissible constant below it for each law. Full affine
-support identifies the intrinsic and ambient gradient formulations.
-
-```lean
-open BirkhoffMix MeasureTheory ProbabilityTheory FunctionalInequalities
-open FunctionalInequalities.KLS Set Filter Asymptotics
-open scoped ENNReal NNReal Topology
-
-theorem bklVerifiedInput : DimensionFreeIsotropicPI := by
-  obtain ⟨C, _, h⟩ := BKL.Localization.exists_isotropicBound.{0}
-  refine ⟨((C + 1 : ℝ≥0) : ℝ), by positivity, ?_⟩
+/-- The Bizeul–Klartag–Lehec inequality in the variance convention.
+Full affine support identifies the intrinsic constant with the infimum
+of admissible ambient constants. Finite gradient energy lets us take
+that infimum without enlarging the dimension-free bound. -/
+theorem dimensionFreeIsotropicPI : DimensionFreeIsotropicPI := by
+  obtain ⟨C, hC, h⟩ := BKL.Localization.exists_isotropicBound.{0}
+  refine ⟨(C : ℝ), hC, ?_⟩
   intro F _ _ _ _ _ μ _ hlc hi _ f hf hf₂ hg₂
   let ν : ProbabilityMeasure F := ⟨μ, inferInstance⟩
   have hν : LogConcave ν := compact_interpolation_le hlc
@@ -375,31 +372,61 @@ theorem bklVerifiedInput : DimensionFreeIsotropicPI := by
     isotropic_of_moments ν hi.memLp_id hi.mean_zero hi.integral_inner_mul_inner
   have hac := hν.absolutelyContinuous_of_interior_support_nonempty Measure.addHaar
     (hν.interior_support_nonempty_of_affineSupport_eq_top hiso.affineSupport_eq_top)
-  have hb := (h F ν hν hiso).trans_lt (ENNReal.coe_lt_coe.mpr
-    (show C < C + 1 by exact lt_add_one _))
+  have hb := h F ν hν hiso
   rw [← hν.smoothTest_constant_eq_localSlope,
     Poincare.SmoothTest.constant_eq_localSlope_infimum ν _ hac] at hb
-  obtain ⟨b, hb⟩ := iInf_lt_iff.mp hb
-  have hπ := (Poincare.LocalSlope.holds_iff_memLp_gradient ν _ hac b.1).mp b.2 f hf hf₂ hg₂
   have hg := (memLp_two_iff_integrable_sq_norm hg₂.aestronglyMeasurable).mp hg₂
   have hE := integral_nonneg (μ := μ) (fun x => sq_nonneg ‖gradient f x‖)
-  apply (ENNReal.ofReal_le_ofReal_iff (mul_nonneg (NNReal.coe_nonneg _) hE)).mp
+  apply (ENNReal.ofReal_le_ofReal_iff (mul_nonneg (NNReal.coe_nonneg C) hE)).mp
   rw [← variance_eq_integral hf₂.aestronglyMeasurable.aemeasurable,
-    ofReal_variance hf₂, ENNReal.ofReal_mul (NNReal.coe_nonneg _), ENNReal.ofReal_coe_nnreal,
-    ofReal_integral_eq_lintegral_ofReal hg (ae_of_all _ fun x => sq_nonneg _)]
+    ofReal_variance hf₂, ENNReal.ofReal_mul (NNReal.coe_nonneg C),
+    ENNReal.ofReal_coe_nnreal]
+  refine le_trans ?_ (mul_le_mul_left hb _)
+  rw [ENNReal.iInf_mul' (fun he => (ENNReal.ofReal_ne_top he).elim)
+    (fun _ => ⟨(iInf_lt_iff.mp (hb.trans_lt ENNReal.coe_lt_top)).choose⟩)]
+  apply le_iInf
+  intro b
+  rw [ofReal_integral_eq_lintegral_ofReal hg (ae_of_all _ fun x => sq_nonneg _)]
   simp_rw [ENNReal.ofReal_pow (norm_nonneg _)]
-  exact hπ.trans (mul_le_mul_left hb.le _)
+  exact (Poincare.LocalSlope.holds_iff_memLp_gradient ν _ hac b.1).mp b.2 f hf hf₂ hg₂
 
-theorem bklVerifiedWindow :
+/-- Choose D before the dimension, level, starting profile and realization.
+For each fixed level the same lower bound on k works for all families K.
+Only the kth kernel needs to satisfy the Neumann specification. -/
+theorem windowBKL_bounds :
+    ∃ D : ℝ, 0 < D ∧
+      (∀ k ≥ 3, GapPI (relativeUniform k 1) (4 * D / (k : ℝ)^2)) ∧
+      ∀ a ∈ Ioo (0 : ℝ) (1/2), ∀ᶠ k : ℕ in atTop,
+        ∀ K : (n : ℕ) → HeatKernel n, NeumannSpec k 1 (K k) →
+          maxWindow K a k ≤ (3 * (4 * D) / a^3) * (1 / (k : ℝ)^2) +
+            3 * sqrt (4 * D / a^3) * invThreeHalves k := by
+  obtain ⟨D, hD, h⟩ := dimensionFreeIsotropicPI
+  have hu (k : ℕ) (hk : 3 ≤ k) : GapPI (relativeUniform k 1) (4 * D / (k : ℝ)^2) :=
+    (h.scaled_gap hD hk).unit (by omega)
+  refine ⟨D, hD, hu, fun a ha => ?_⟩
+  have hd : 0 < 4 * D := by positivity
+  have hg : ∀ᶠ k : ℕ in atTop, GapPI (relativeUniform k k) (4 * D) := by
+    filter_upwards [eventually_ge_atTop 3] with k hk
+    exact h.scaled_gap hD hk
+  have ht := bkl_worst_hit_eventually unitHeatKernel_spec hd hg
+    (show 0 < 1 - a by linarith [ha.2])
+  filter_upwards [eventually_ge_atTop 3, ht] with k hk ht K hP
+  have he : worstTV (K k) = worstTV (unitHeatKernel k) :=
+    Fσ_eq_of_neumannSpec (by omega) hP (unitHeatKernel_spec k (by omega)) .worst
+  apply bkl_window_le (by omega) hP ha hd (hu k hk)
+  rwa [he]
+
+/-- The maximum of the two windows with the isotropic Poincaré input
+supplied by the formalized BKL theorem. -/
+theorem windowBKL_unconditional :
     ∀ a ∈ Ioo (0 : ℝ) (1/2), maxWindow unitHeatKernel a =O[atTop] invThreeHalves :=
-  windowBKL bklVerifiedInput
+  windowBKL dimensionFreeIsotropicPI
 
-theorem bklVerifiedEach :
+/-- The BKL window for the identity vertex and the worst starting point. -/
+theorem windowBKL_start_unconditional :
     ∀ σ, ∀ a ∈ Ioo (0 : ℝ) (1/2), mixWindow unitHeatKernel σ a =O[atTop] invThreeHalves :=
-  windowBKL_start unitHeatKernel_spec bklVerifiedInput
+  windowBKL_start unitHeatKernel_spec dimensionFreeIsotropicPI
 
-#print axioms bklVerifiedInput
-#print axioms bklVerifiedWindow
-#print axioms bklVerifiedEach
-```
--/
+end BKL
+
+end BirkhoffMix

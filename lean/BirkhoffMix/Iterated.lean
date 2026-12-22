@@ -1,6 +1,8 @@
 module
 public import BirkhoffMix.Main
 public import BirkhoffMix.Crossing
+import BirkhoffMix.Concavity.KLS
+import BirkhoffMix.Delmotte.Handoff
 
 @[expose] public section
 noncomputable section
@@ -292,12 +294,19 @@ theorem discrete (hc : ∀ k ≥ 2, UniformFiniteGaussianAndPHI k)
     exact ⟨_,fun k hk => fixed_profile hk (hc k hk) (hu k hk) (unitHeatKernel_spec k hk) σ hpos,
       outer_profile unitHeatKernel_spec hK σ hpos hne⟩
 
-/-- Only the infinite-graph estimate is used as input to the finite transfer.
-The remaining analytic identification is the equality of the two Sobolev graphs. -/
+/-- Variant with explicit inputs for the finite transfer, the Sobolev graph
+identification and the Cheeger estimate. -/
 theorem discrete_of_sameGraph (hD : InfiniteDelmotte.{0})
     (hs : ∀ k ≥ 2, Resolution.sameGraph k) (hK : IsotropicCheegerBound) :
     ∀ σ, IteratedTime σ ∧ IteratedProfile σ :=
   discrete (transfer hD) (fun k hk _ _ ha =>
     Resolution.uniform_of_sameGraph hk (transfer hD k hk) (hs k hk) ha) hK
+
+/-- The discrete cutoff theorem for both starts. For each fixed dimension
+the margin tends to infinity first. The outer limit uses the exact clock
+correction, with no uniformity in the dimension required. -/
+theorem discrete_unconditional : ∀ σ, IteratedTime σ ∧ IteratedProfile σ :=
+  discrete uniformFiniteGaussianAndPHI (fun _ hk => Unique.uniformKernelLimit hk)
+    isotropicCheegerBound
 
 end BirkhoffMix.Iterated

@@ -1,7 +1,5 @@
 module
-public import BirkhoffMix.Iterated
-public import BirkhoffMix.Window
-public import BirkhoffMix.Obstruction
-public import BirkhoffMix.SegmentFinite
-public import BirkhoffMix.SegmentHeat
-public import BirkhoffMix.Delmotte.Handoff
+
+public import BirkhoffMix.Audit
+public import BirkhoffMix.Delmotte.WideExample
+public import BirkhoffMix.Concavity.ImprovedPosterior

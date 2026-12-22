@@ -1,10 +1,10 @@
-# X4 用の kls-lean 移植
+# kls-lean の Lean 4.36.0 への移植
 
-第10章 の等周評価を Lean 4.36.0 で検査するためのローカル Lake パッケージ。
+[BirkhoffMix の等周評価](../BirkhoffMix/Concavity/KLS.lean)を Lean 4.36.0 で検査するためのローカル Lake パッケージ。
 
 ## 証明の入口
 
-[BirkhoffMix.Concavity](../BirkhoffMix/Concavity.lean) は Brunn–Minkowski、Prékopa–Leindler による周辺化、セルの生存関数の対数凹性と、等周評価を使うための型を提供する。11 と 30 はこのモジュールを単独で使える。既存の依存が準備できていれば、このモジュールや `BirkhoffMix.Gap` のビルドで kls-lean を取得する必要はない。
+[BirkhoffMix.Concavity](../BirkhoffMix/Concavity.lean) は Brunn–Minkowski、Prékopa–Leindler による周辺化、セルの生存関数の対数凹性と、等周評価を使うための型を提供する。既存の依存が準備できていれば、このモジュールや `BirkhoffMix.Gap` のビルドで kls-lean を取得する必要はない。
 
 [BirkhoffMix.Concavity.KLS](../BirkhoffMix/Concavity/KLS.lean) を読み込むと、次の定理を使える。
 
@@ -17,9 +17,18 @@
 
 対象は有限次元実内積空間上で Prékopa–Leindler 不等式を満たす、平均 0、共分散が恒等写像の確率測度。コンパクト集合の指示関数で不等式を検査し、方向別の二次モーメントを偏極して kls-lean の仮定を得る。等方性からアフィン台は全空間に一致する。可測集合とその正半径の近傍の測度差を使うことで、外側 Minkowski 境界の定義を合わせる。
 
-[原稿](../../paper/foundation.tex) は [Klartag の対数評価](https://arxiv.org/abs/2303.14938) を使う。この移植では [Bizeul–Klartag–Lehec](https://arxiv.org/abs/2610.05474v1) の定理 1.1 の Lean 証明と対数凹測度の Buser 比較を組み合わせる。普遍 Poincaré 上界を `K` とすると `D = √(π K)`、`C = D / √(log 2)` と取れる。`D` は次元を選ぶ前に固定でき、0 次元と 1 次元にも適用できる。
+原稿の補題 10.3 は [Klartag の対数評価](https://arxiv.org/abs/2303.14938) を使う。この移植では [Bizeul–Klartag–Lehec](https://arxiv.org/abs/2610.05474v1) の定理 1.1 の Lean 証明と対数凹測度の Buser 比較を組み合わせる。普遍 Poincaré 上界を `K` とすると `D = √(π K)`、`C = D / √(log 2)` と取れる。`D` は次元を選ぶ前に固定でき、0 次元と 1 次元にも適用できる。
 
-WindowBKL の仮定は使わない。証明には BKL が含まれるため、既定のライブラリとは分離している。別途 `BirkhoffMix.Gap` と `BirkhoffMix.Concavity.KLS` を同時に読み込めば、`BirkhoffMix.gap_bounds BirkhoffMix.isotropicCheegerBound` で 12 の対数評価を得られる。
+[標準集約](../BirkhoffMix/Audit.lean) の連続極限・窓幅・離散極限は、この BKL の証明を経由する。`BirkhoffMix.gap_bounds BirkhoffMix.isotropicCheegerBound` が補題 10.3 の対数評価を与える。[改善版の窓幅](../BirkhoffMix/WindowBKL.lean)は同じ BKL 定理を使い、別にビルドして検査する。依存の経路と公理は [監査記録](../AUDIT.md) を参照。
+
+## BKL の証明を読む
+
+上流の [Poincare.lean の36–49行](https://github.com/human-ai-mathematics/kls-lean/blob/1f4d307125998f556ae6c74025b68625a74fadf8/formalization/FunctionalInequalities/KLS/BKL/Poincare.lean#L36-L49) に
+`exists_isotropicBound` の証明がある。移植差分はこのファイルを変更しない。
+この証明は [Reduction.lean](https://github.com/human-ai-mathematics/kls-lean/blob/1f4d307125998f556ae6c74025b68625a74fadf8/formalization/FunctionalInequalities/KLS/BKL/Reduction.lean) の
+`localSlope_le_of_cumulantBound_all` に、[Cumulant/Bound.lean](https://github.com/human-ai-mathematics/kls-lean/blob/1f4d307125998f556ae6c74025b68625a74fadf8/formalization/FunctionalInequalities/KLS/BKL/Cumulant/Bound.lean) の
+`cumulantBound_153` を適用する。
+ビルド後のローカルファイルは `KlsLean/.lake/<patchedTree>/formalization/FunctionalInequalities/KLS/BKL/` にある。
 
 ## 取得元と固定版
 
@@ -31,7 +40,7 @@ WindowBKL の仮定は使わない。証明には BKL が含まれるため、�
 
 ## 検証
 
-`lean/` から実行する。`BirkhoffMix.Concavity.KLS` の初回ビルドでは GitHub から Git でソースを取得し、移植した 771 モジュールをコンパイルする。同じ版の再検査には取得済みのソースを使う。KLS の取得と差分適用だけを検査するには `lake build @KlsLean/prepareSources` を使う。
+[親パッケージ](../) のディレクトリから実行する。`BirkhoffMix.Concavity.KLS` の初回ビルドでは GitHub から Git でソースを取得し、移植した 771 モジュールをコンパイルする。同じ版の再検査には取得済みのソースを使う。KLS の取得と差分適用だけを検査するには `lake build @KlsLean/prepareSources` を使う。
 
 ```sh
 lake build BirkhoffMix.Concavity

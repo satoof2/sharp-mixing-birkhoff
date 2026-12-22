@@ -1,22 +1,28 @@
 module
 import BirkhoffMix
-import BirkhoffMix.Concavity.KLS
-import BirkhoffMix.WindowBKL
 
 open BirkhoffMix
 
--- Check the continuous statement with the concrete kernels and Cheeger estimate.
-#check mixing_cutoff isotropicCheegerBound
-#check window unitHeatKernel_spec isotropicCheegerBound
+-- Theorem 3.1 and Corollaries 3.2 and 3.3.
+#check Audit.continuous
+#check Audit.continuous_step
+#check Audit.continuous_ratio
+#check Audit.standard_window
 
--- The discrete theorem still needs the Sobolev graph identification.
-example (hs : ∀ k ≥ 2, Unique.Resolution.sameGraph k) :
-    ∀ σ, Iterated.IteratedTime σ ∧ Iterated.IteratedProfile σ :=
-  Iterated.discrete_of_sameGraph infiniteDelmotte hs isotropicCheegerBound
+-- Theorems 7.1 and 7.2 and Proposition 7.3.
+#check Audit.profile_sup
+#check Audit.crossing
+#check Audit.discrete
+#check Iterated.first_passage
+#check Iterated.diagonal_diverges
 
-#print axioms BirkhoffMix.mixing_cutoff
-#print axioms BirkhoffMix.isotropicCheegerBound
-#print axioms BirkhoffMix.window
-#print axioms BirkhoffMix.uniformFiniteGaussianAndPHI
-#print axioms BirkhoffMix.Iterated.discrete_of_sameGraph
-#print axioms BirkhoffMix.obstruction
+-- The library supplies the graph identification and the analytic estimates.
+example : ∀ σ, Iterated.IteratedTime σ ∧ Iterated.IteratedProfile σ :=
+  Audit.discrete
+
+#print axioms BirkhoffMix.Audit.continuous
+#print axioms BirkhoffMix.Audit.standard_window
+#print axioms BirkhoffMix.Audit.profile_sup
+#print axioms BirkhoffMix.Audit.crossing
+#print axioms BirkhoffMix.Audit.discrete
+#print axioms BirkhoffMix.Iterated.diagonal_diverges

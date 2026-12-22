@@ -1,6 +1,7 @@
 module
 public import BirkhoffMix.Delmotte.ContinuousBounds
 public import BirkhoffMix.Delmotte.ContinuousHarnack
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 
 @[expose] public section

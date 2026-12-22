@@ -1,6 +1,6 @@
 module
 public import BirkhoffMix.Noise
-public import PaperLib.Probability.Martingale.ContinuousLpDoob
+public import BirkhoffMix.Compat.ContinuousLpDoob
 public import PaperLib.Probability.Martingale.SupermartingaleMaximal
 public import PaperLib.Probability.StochasticCalculus.IndepGirsanov.Novikov
 public import PaperLib.Probability.StochasticCalculus.ItoFormula.CadlagRiemannIto
