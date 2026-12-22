@@ -288,3 +288,49 @@ To follow the upper bound, start with the two possible ways a table could retain
 
 The lower bound and the stationary estimates can be read separately. For the upper bound, the central argument is the one-row estimate. Readers interested in lattice approximation may proceed directly to Chapter~\ref{ch:paths} after the definition of the Neumann semigroup.
 
+
+\chapter*{Formal verification in Lean 4}
+\addcontentsline{toc}{chapter}{\protect\numberline{}Formal verification in Lean 4}
+\markboth{Formal verification in Lean 4}{}
+
+The Lean~4 proofs are available in the \texttt{lean/} directory of
+\begin{center}
+\href{\leanproofs}{\texttt{github.com/satoof2/sharp-mixing-birkhoff}}.
+\end{center}
+The \leanfile{THEOREMS.md}{theorem index} pairs each of the 39 numbered
+results with its Lean declarations at revision \texttt{b90343d}.
+The table lists the names of the main theorems in the namespace
+\texttt{BirkhoffMix.Audit}.
+
+\begin{center}
+{\small\renewcommand{\arraystretch}{1.15}
+\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}l@{}}
+\toprule
+Theorem~\ref{th:main} (continuous cutoff) &
+  \leanthm{27}{continuous}, \leanthm{32}{continuous\_step}\\
+Theorem~\ref{th:profile} (uniform limit) &
+  \leanthm{98}{profile\_sup}, \leanthm{110}{crossing}\\
+Theorem~\ref{th:discrete} (iterated limit) &
+  \leanthm{119}{discrete}\\
+\bottomrule
+\end{tabular*}}
+\end{center}
+
+In Theorem~\ref{th:profile}, \texttt{profile\_sup} takes the supremum over
+all initial tables and all $t\ge0$ together. The second assertion,
+\texttt{crossing}, concerns the first step at which the distance is at most
+a fixed threshold.
+For Theorem~\ref{th:discrete}, Lean first proves that the limit as
+$n\to\infty$ exists for each $k\ge2$, then takes the limit of the
+resulting function as $k\to\infty$.
+
+The \leanfile{BirkhoffMix/Audit.lean\#L45}{formal proof} of
+Lemma~\ref{lem:gap} derives the logarithmic estimate
+from the stronger dimension-free Poincar\'e bound of Bizeul, Klartag
+and Lehec~\cite{bkl}. The build includes a
+\leanfile{KlsLean/README.md}{Lean proof of that bound}.
+
+To check the main statements with Lean~4.36.0, run \texttt{lake build}
+and then \leanfile{Checks.lean}{\texttt{lake env lean Checks.lean}} in \texttt{lean/}.
+The \leanfile{AUDIT.md}{axiom audit} found only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
