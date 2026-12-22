@@ -248,7 +248,7 @@ The diameter treats even the longest directions as if they were equally accessib
 
 \section{Spectral and entropic information}
 
-For a uniform point on $\B$, row and column symmetries force the covariance on $V$ to be a scalar. It is bounded above by $1/d$ times the identity. Klartag's logarithmic isoperimetric bound \cite{klartag} then controls the Poincar\'e constant. We use the convention
+For a uniform point on $\B$, row and column symmetries force the covariance on $V$ to be a scalar. It is bounded above by $1/d$ times the identity. Klartag's logarithmic isoperimetric bound \cite[Theorem 1.2]{klartag} then controls the Poincar\'e constant. We use the convention
 \[
  \V_\mu f\le C_P\int|\nabla f|^2\dd\mu.
 \]
@@ -266,13 +266,15 @@ Reflection estimates and smoothing&$(1+o(1))/(2k)$\\\bottomrule
 
 \section{Existence and location}
 
-Salez \cite{salez} establishes a product criterion for cutoff of non-negatively curved diffusions. In our setting the ratio of a mixing time to the relaxation time diverges already by the vertex lower bound and the covariance estimate. This provides a route to the existence of cutoff before the location is determined.
+Salez \cite[Theorem 1 and Corollary 1]{salez} bounds the mixing window for non-negatively curved diffusions and gives a sufficient condition for cutoff. For a vertex start, the lower bound of order $1/k$ and the relaxation bound $O(\log k/k^2)$ above give a ratio of mixing time to relaxation time of at least order $k/\log k$. Thus the criterion already predicts a sharp transition from a vertex.
 
-The remaining problem is quantitative. Even a bound of the form $C/k$ with a large unspecified constant would leave room for many possible locations. The argument below determines the constant by coupling an estimate on a single exceptional row with an estimate on the entire table.
+Where does that transition occur? Theorem~\ref{th:main} places it at $(1+o(1))/(2k)$ and shows that the same leading time suffices uniformly over all starting matrices. The constant comes from tracking how boundary reflection affects both the largest entry and the sum of squares of all entries.
 
 \section{A comparison with independent exponentials}
 
-Chatterjee, Diaconis and Sly \cite[Lemma 2.1]{cds} condition an exponential array on a positive-probability event and use its rescaled upper left block to generate the uniform table. In Chapter~\ref{ch:transport} we instead compute a projection density by integrating over an orthogonal slice. This avoids conditioning on the null event of exact margins. On the scale with margins $k$, a mean-one exponential is a natural reference variable. Independent exponentials have no exact row or column constraints.
+Chatterjee, Diaconis and Sly \cite[Theorem 1]{cds} show that for a uniform matrix $X$ on $\B$, the law of $kX_{11}$ converges to the mean-one exponential law. This identifies the scale of a typical entry at equilibrium. To bound the mixing time we need control of the joint law of the entire matrix at a specified time.
+
+Their construction \cite[Lemma 2.1]{cds} conditions an exponential array on an event of positive probability and rescales its upper left block. In Chapter~\ref{ch:transport} we compute a projection density by integrating over an orthogonal slice. This avoids conditioning on the null event of exact margins.
 
 Here the product law is a tool for comparing two distributions on the same constrained set. Both have already evolved, or are at equilibrium. We show that a small relative entropy per coordinate and a bound on the largest coordinate give a small mean squared transportation cost per coordinate. A second application of the heat flow turns this cost into a useful entropy bound.
 
