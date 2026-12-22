@@ -22,6 +22,11 @@
 \newcommand{\flathead}[1]{\par\medskip\noindent\textbf{\color{sea}#1}\quad}
 \newcommand{\citeproof}[1]{\par\smallskip\noindent{\small\color{sea}Proof in Chapter~\ref{#1}.}\par}
 \newcommand{\stepbox}[1]{\tikz[baseline=(a.base)]\node[fill=sea!9,text=navy,inner sep=5pt](a){#1};}
+\newcommand{\leanrepo}{https://github.com/satoof2/sharp-mixing-birkhoff}
+\newcommand{\leanrevision}{b90343d272bce37c269add5121ed875161d8bf28}
+\newcommand{\leanproofs}{\leanrepo/tree/\leanrevision/lean}
+\newcommand{\leanfile}[2]{\href{\leanrepo/blob/\leanrevision/lean/#1}{#2}}
+\newcommand{\leanthm}[2]{\leanfile{BirkhoffMix/Audit.lean\#L#1}{\texttt{#2}}}
 \input{body}
 \input{intro}
 \input{applications}
